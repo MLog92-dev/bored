@@ -1,0 +1,4298 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="system" data-resolved-mode="light" data-theme="classic">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pocket Play">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#F2F2F7" id="meta-theme-color">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <title>Pocket Play</title>
+
+  <script>
+    (function () {
+      var SETTINGS_KEY = 'pocket-play_v1_settings';
+      var theme = 'classic';
+      var mode = 'system';
+      try {
+        var raw = localStorage.getItem(SETTINGS_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (parsed.theme) theme = parsed.theme;
+            if (parsed.mode) mode = parsed.mode;
+          }
+        }
+      } catch (e) {}
+
+      var prefersDark = false;
+      try {
+        prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      } catch (e) {}
+      var resolvedMode = mode === 'system' ? (prefersDark ? 'dark' : 'light') : mode;
+      var root = document.documentElement;
+      root.setAttribute('data-theme', theme);
+      root.setAttribute('data-mode', mode);
+      root.setAttribute('data-resolved-mode', resolvedMode);
+
+      var themeBgMap = {
+        light: { classic: '#F2F2F7', botanical: '#F3F5F2', oceanic: '#F1F6F7', midnight: '#F3F3F8', accessible: '#F4F5F7' },
+        dark:  { classic: '#000000', botanical: '#0B0F0D', oceanic: '#071012', midnight: '#090910', accessible: '#0B0C0E' }
+      };
+      var metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', (themeBgMap[resolvedMode] && themeBgMap[resolvedMode][theme]) || '#F2F2F7');
+      }
+    })();
+  </script>
+
+  <style>
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+      --spring: cubic-bezier(0.32, 0.72, 0, 1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --tabbar-height: 66px;
+
+      --bg-app: #F2F2F7;
+      --bg-card: #FFFFFF;
+      --bg-card-elevated: #FFFFFF;
+      --bg-control: rgba(120, 120, 128, 0.12);
+      --bg-control-strong: rgba(120, 120, 128, 0.20);
+      --bg-glass: rgba(249, 249, 251, 0.78);
+      --bg-tab-glass: rgba(255, 255, 255, 0.84);
+      --bg-sheet: #F2F2F7;
+      --border-hairline: rgba(60, 60, 67, 0.14);
+      --border-glass: rgba(255, 255, 255, 0.65);
+      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04), 0 6px 20px rgba(0, 0, 0, 0.03);
+      --shadow-glass: 0 10px 32px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
+
+      --text-primary: #000000;
+      --text-secondary: rgba(60, 60, 67, 0.68);
+      --text-tertiary: rgba(60, 60, 67, 0.44);
+      --text-on-accent: #FFFFFF;
+
+      --accent: #007AFF;
+      --accent-soft: rgba(0, 122, 255, 0.13);
+      --danger: #FF3B30;
+      --danger-soft: rgba(255, 59, 48, 0.13);
+      --success: #34C759;
+      --success-soft: rgba(52, 199, 89, 0.15);
+      --warning: #FF9500;
+      --warning-soft: rgba(255, 149, 0, 0.15);
+
+      --track-0: #FF3B30;
+      --track-1: #FF9500;
+      --track-2: #34C759;
+      --track-3: #00C7BE;
+      --track-4: #007AFF;
+      --track-5: #AF52DE;
+    }
+
+    html[data-resolved-mode="dark"] {
+      --bg-app: #000000;
+      --bg-card: #1C1C1E;
+      --bg-card-elevated: #2C2C2E;
+      --bg-control: rgba(120, 120, 128, 0.24);
+      --bg-control-strong: rgba(120, 120, 128, 0.36);
+      --bg-glass: rgba(28, 28, 30, 0.80);
+      --bg-tab-glass: rgba(30, 30, 34, 0.84);
+      --bg-sheet: #1C1C1E;
+      --border-hairline: rgba(235, 235, 245, 0.15);
+      --border-glass: rgba(255, 255, 255, 0.14);
+      --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.35);
+      --shadow-glass: 0 14px 38px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+
+      --text-primary: #FFFFFF;
+      --text-secondary: rgba(235, 235, 245, 0.68);
+      --text-tertiary: rgba(235, 235, 245, 0.44);
+
+      --accent: #0A84FF;
+      --accent-soft: rgba(10, 132, 255, 0.22);
+      --danger: #FF453A;
+      --danger-soft: rgba(255, 69, 58, 0.22);
+      --success: #30D158;
+      --success-soft: rgba(48, 209, 88, 0.22);
+      --warning: #FF9F0A;
+      --warning-soft: rgba(255, 159, 10, 0.22);
+
+      --track-0: #FF453A;
+      --track-1: #FF9F0A;
+      --track-2: #30D158;
+      --track-3: #64D2FF;
+      --track-4: #0A84FF;
+      --track-5: #BF5AF2;
+    }
+
+    /* Curated Palettes */
+    html[data-theme="botanical"][data-resolved-mode="light"] {
+      --bg-app: #F3F5F2;
+      --accent: #2E7D5B;
+      --accent-soft: rgba(46, 125, 91, 0.14);
+    }
+    html[data-theme="botanical"][data-resolved-mode="dark"] {
+      --bg-app: #0B0F0D;
+      --bg-card: #151C18;
+      --bg-sheet: #151C18;
+      --accent: #4ADE80;
+      --accent-soft: rgba(74, 222, 128, 0.20);
+      --text-on-accent: #062816;
+    }
+
+    html[data-theme="oceanic"][data-resolved-mode="light"] {
+      --bg-app: #F1F6F7;
+      --accent: #0284C7;
+      --accent-soft: rgba(2, 132, 199, 0.14);
+    }
+    html[data-theme="oceanic"][data-resolved-mode="dark"] {
+      --bg-app: #071012;
+      --bg-card: #0F1D21;
+      --bg-sheet: #0F1D21;
+      --accent: #38BDF8;
+      --accent-soft: rgba(56, 189, 248, 0.22);
+      --text-on-accent: #041E2B;
+    }
+
+    html[data-theme="midnight"][data-resolved-mode="light"] {
+      --bg-app: #F3F3F8;
+      --accent: #6D28D9;
+      --accent-soft: rgba(109, 40, 217, 0.14);
+    }
+    html[data-theme="midnight"][data-resolved-mode="dark"] {
+      --bg-app: #090910;
+      --bg-card: #161624;
+      --bg-sheet: #161624;
+      --accent: #A78BFA;
+      --accent-soft: rgba(167, 139, 250, 0.22);
+      --text-on-accent: #180A33;
+    }
+
+    /* Okabe-Ito colorblind-safe palette */
+    html[data-theme="accessible"][data-resolved-mode="light"] {
+      --bg-app: #F4F5F7;
+      --accent: #0072B2;
+      --accent-soft: rgba(0, 114, 178, 0.15);
+      --danger: #D55E00;
+      --success: #009E73;
+      --warning: #E69F00;
+      --track-0: #D55E00;
+      --track-1: #E69F00;
+      --track-2: #009E73;
+      --track-3: #56B4E9;
+      --track-4: #0072B2;
+      --track-5: #CC79A7;
+    }
+    html[data-theme="accessible"][data-resolved-mode="dark"] {
+      --bg-app: #0B0C0E;
+      --bg-card: #181A1F;
+      --bg-sheet: #181A1F;
+      --accent: #56B4E9;
+      --accent-soft: rgba(86, 180, 233, 0.22);
+      --text-on-accent: #051A26;
+      --danger: #E69F00;
+      --success: #009E73;
+      --warning: #F0E442;
+      --track-0: #D55E00;
+      --track-1: #F0E442;
+      --track-2: #009E73;
+      --track-3: #56B4E9;
+      --track-4: #0072B2;
+      --track-5: #CC79A7;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: contain;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+      font-size: 16px;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .app-shell {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(var(--tabbar-height) + var(--safe-bottom) + 28px);
+    }
+
+    /* Sticky Frosted Header */
+    .glass-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: calc(var(--safe-top) + 8px) calc(16px + var(--safe-right)) 10px calc(16px + var(--safe-left));
+      background: var(--bg-glass);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 0.5px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-title-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .header-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .header-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      min-width: 44px;
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 22px;
+      background: var(--bg-control);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform 0.15s var(--spring), background-color 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.94); background: var(--bg-control-strong); }
+    .icon-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    /* Views */
+    .view-container {
+      padding: 12px calc(14px + var(--safe-right)) 16px calc(14px + var(--safe-left));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .view-panel { display: none; flex-direction: column; gap: 12px; }
+    .view-panel.active { display: flex; }
+
+    /* Cards & Lists */
+    .card {
+      background: var(--bg-card);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
+      border: 0.5px solid var(--border-hairline);
+      overflow: hidden;
+    }
+    .card-pad { padding: 14px 16px; }
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      padding: 4px 12px 0;
+    }
+
+    .hairline-divider {
+      height: 0.5px;
+      background: var(--border-hairline);
+      margin-left: 16px;
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 50px;
+      padding: 10px 16px;
+    }
+    .list-row-title { font-size: 15px; font-weight: 500; }
+    .list-row-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .list-row-val { font-size: 14px; color: var(--text-secondary); font-weight: 500; text-align: right; }
+
+    /* Pills & Buttons */
+    .pill-btn {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 22px;
+      background: var(--bg-control);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s var(--spring), background-color 0.15s ease;
+    }
+    .pill-btn:active { transform: scale(0.95); }
+    .pill-btn.primary {
+      background: var(--accent);
+      color: var(--text-on-accent);
+    }
+    .pill-btn.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .pill-btn.success {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+    .pill-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1.5px var(--accent);
+    }
+    .pill-btn.sm {
+      min-height: 36px;
+      padding: 0 12px;
+      font-size: 13px;
+      border-radius: 18px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-control);
+      padding: 3px;
+      border-radius: 14px;
+      gap: 2px;
+    }
+    .segmented button {
+      min-height: 36px;
+      padding: 0 12px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+    .segmented button.active {
+      background: var(--bg-card-elevated);
+      color: var(--text-primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.10);
+    }
+
+    /* iOS Toggle Switch */
+    .ios-switch {
+      position: relative;
+      width: 51px;
+      height: 31px;
+      border-radius: 16px;
+      background: var(--bg-control-strong);
+      transition: background-color 0.22s ease;
+      flex-shrink: 0;
+    }
+    .ios-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+      transition: transform 0.22s var(--spring);
+    }
+    .ios-switch[aria-checked="true"] {
+      background: var(--success);
+    }
+    .ios-switch[aria-checked="true"]::after {
+      transform: translateX(20px);
+    }
+
+    /* Floating Liquid Glass Bottom Tab Bar */
+    .tabbar-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(var(--safe-bottom) + 10px);
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      padding: 0 14px;
+      pointer-events: none;
+    }
+    .tabbar {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 440px;
+      height: var(--tabbar-height);
+      background: var(--bg-tab-glass);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      backdrop-filter: blur(26px) saturate(190%);
+      border: 0.5px solid var(--border-glass);
+      box-shadow: var(--shadow-glass);
+      border-radius: 33px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 5px;
+      gap: 4px;
+    }
+    .tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-radius: 28px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.14s var(--spring);
+    }
+    .tab-btn:active { transform: scale(0.94); }
+    .tab-btn svg { width: 22px; height: 22px; }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Compact Pill Navigation Mode */
+    .compact-nav-pill {
+      display: none;
+      pointer-events: auto;
+      height: 50px;
+      padding: 0 18px;
+      border-radius: 25px;
+      background: var(--bg-tab-glass);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      backdrop-filter: blur(26px) saturate(190%);
+      border: 0.5px solid var(--border-glass);
+      box-shadow: var(--shadow-glass);
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    html[data-nav="compact"] .tabbar { display: none; }
+    html[data-nav="compact"] .compact-nav-pill { display: inline-flex; }
+
+    /* Toast Pill */
+    .toast-pill {
+      position: fixed;
+      top: calc(var(--safe-top) + 12px);
+      left: 50%;
+      transform: translate(-50%, -24px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 90;
+      background: var(--bg-card-elevated);
+      color: var(--text-primary);
+      border: 0.5px solid var(--border-hairline);
+      box-shadow: var(--shadow-glass);
+      padding: 10px 18px;
+      border-radius: 24px;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity 0.22s ease, transform 0.28s var(--spring);
+    }
+    .toast-pill.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Native iOS Bottom Sheet Dialog */
+    dialog.ios-sheet {
+      margin: auto auto 0 auto;
+      width: 100%;
+      max-width: 540px;
+      max-height: 85dvh;
+      border: none;
+      border-radius: 24px 24px 0 0;
+      padding: 10px calc(18px + var(--safe-right)) calc(22px + var(--safe-bottom)) calc(18px + var(--safe-left));
+      background: var(--bg-sheet);
+      color: var(--text-primary);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.28);
+      overflow-y: auto;
+    }
+    dialog.ios-sheet::backdrop {
+      background: rgba(0, 0, 0, 0.45);
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+    .sheet-grabber {
+      width: 38px;
+      height: 5px;
+      border-radius: 3px;
+      background: var(--bg-control-strong);
+      margin: 0 auto 12px;
+    }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .sheet-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    /* ==================== BEATS SEQUENCER ==================== */
+    .beats-transport {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .beats-controls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bpm-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-control);
+      padding: 3px 6px;
+      border-radius: 18px;
+    }
+    .bpm-step-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 17px;
+      font-size: 18px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-card);
+    }
+    .bpm-readout {
+      min-width: 60px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .mini-playhead {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 3px;
+      margin: 10px 0 8px;
+    }
+    .mini-step {
+      height: 6px;
+      border-radius: 3px;
+      background: var(--bg-control);
+      transition: background-color 0.06s ease, transform 0.08s ease;
+    }
+    .mini-step.beat-start { background: var(--bg-control-strong); }
+    .mini-step.playing {
+      background: var(--accent);
+      transform: scaleY(1.45);
+    }
+
+    .seq-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      touch-action: none;
+    }
+    .seq-row {
+      display: grid;
+      grid-template-columns: 62px 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+    .track-badge {
+      height: 42px;
+      border-radius: 12px;
+      background: var(--bg-control);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      padding: 0 4px;
+      border-left: 4px solid var(--track-color, var(--accent));
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+    .track-badge.muted {
+      opacity: 0.42;
+      text-decoration: line-through;
+    }
+    .track-pads {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 5px;
+    }
+    .seq-grid.view-16 .track-pads {
+      grid-template-columns: repeat(16, 1fr);
+      gap: 3px;
+    }
+    .pad-cell {
+      height: 42px;
+      border-radius: 10px;
+      background: var(--bg-control);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, background-color 0.08s ease;
+    }
+    .seq-grid.view-16 .pad-cell {
+      border-radius: 6px;
+    }
+    .pad-cell.beat-group-alt {
+      background: var(--bg-control-strong);
+    }
+    .pad-cell.on {
+      background: var(--track-color, var(--accent));
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+    .pad-cell.accent::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.25);
+    }
+    .pad-cell.playhead {
+      outline: 2px solid var(--text-primary);
+      outline-offset: 1px;
+      transform: scale(1.04);
+    }
+
+    .preset-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0;
+      scrollbar-width: none;
+    }
+    .preset-strip::-webkit-scrollbar { display: none; }
+    .preset-chip {
+      flex-shrink: 0;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 18px;
+      background: var(--bg-control);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .preset-chip.active {
+      background: var(--accent);
+      color: var(--text-on-accent);
+    }
+
+    .hidden { display: none !important; }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 46px 1fr 48px;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .slider-row input[type="range"] {
+      width: 100%;
+      min-width: 0;
+      accent-color: var(--accent);
+      height: 28px;
+    }
+
+    /* ==================== GAME CANVAS SHELLS (SKI & LASER) ==================== */
+    .game-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      flex-wrap: wrap;
+    }
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .hud-stat {
+      display: flex;
+      flex-direction: column;
+    }
+    .hud-stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-tertiary);
+    }
+    .hud-stat-val {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      background: #0F172A;
+    }
+    .ski-stage {
+      height: clamp(360px, 56dvh, 540px);
+    }
+    .laser-stage {
+      aspect-ratio: 1 / 1;
+      max-height: clamp(320px, 52dvh, 480px);
+      margin: 0 auto;
+    }
+    .canvas-stage canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .stage-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      background: rgba(10, 15, 28, 0.72);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      color: #FFFFFF;
+      z-index: 5;
+      gap: 12px;
+    }
+    .stage-overlay.hidden { display: none; }
+    .stage-overlay h3 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .stage-overlay p {
+      margin: 0;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.82);
+      max-width: 290px;
+      line-height: 1.4;
+    }
+    .overlay-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 270px;
+    }
+    .overlay-stat-box {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+    .overlay-stat-box .lbl { font-size: 11px; color: rgba(255,255,255,0.72); }
+    .overlay-stat-box .val { font-size: 18px; font-weight: 700; margin-top: 2px; }
+
+    /* Laser Tray */
+    .laser-tray {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      flex-wrap: wrap;
+    }
+    .tray-pieces {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tray-btn {
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: 14px;
+      background: var(--bg-control);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .tray-btn.selected {
+      background: var(--accent-soft);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1.5px var(--accent);
+    }
+    .tray-btn:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    .tray-count {
+      padding: 2px 7px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Level Picker Grid */
+    .tier-heading {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin: 12px 0 6px;
+    }
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .level-tile {
+      padding: 10px 8px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 0.5px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-height: 70px;
+      justify-content: center;
+    }
+    .level-tile.current {
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+    .level-tile .num { font-size: 16px; font-weight: 700; }
+    .level-tile .nm { font-size: 11px; color: var(--text-secondary); text-align: center; }
+    .level-tile .stars { font-size: 12px; color: #F59E0B; letter-spacing: 1px; }
+
+    /* Settings Swatches & Tip */
+    .iphone-tip {
+      background: var(--accent-soft);
+      border: 0.5px solid var(--accent);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .iphone-tip.hidden { display: none; }
+    .swatch-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+    }
+    .swatch-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      min-width: 54px;
+      padding: 6px;
+      border-radius: 14px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .swatch-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .swatch-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .saved-beat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--bg-card);
+      border-radius: 16px;
+      border: 0.5px solid var(--border-hairline);
+      margin-bottom: 8px;
+    }
+
+    .text-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 0.5px solid var(--border-hairline);
+      background: var(--bg-card);
+      outline: none;
+    }
+    .text-input:focus {
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast-pill" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <header class="glass-header">
+      <div class="header-title-wrap">
+        <span class="header-kicker" id="header-kicker">Pocket Play</span>
+        <h1 class="header-title" id="header-title">Beat Sequencer</h1>
+      </div>
+      <div class="header-actions" id="header-actions">
+        <button class="icon-btn" id="btn-global-sound" type="button" aria-label="Toggle sound">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span id="sound-badge-label">On</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="view-container">
+      <!-- ==================== VIEW 1: BEAT SEQUENCER ==================== -->
+      <section id="view-beats" class="view-panel active" aria-label="Beat Sequencer">
+        <div class="card card-pad">
+          <div class="beats-transport">
+            <div class="beats-controls-row">
+              <button class="pill-btn primary" id="btn-beat-play" type="button">
+                <svg id="icon-beat-play" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <span id="lbl-beat-play">Play</span>
+              </button>
+              <div class="bpm-box">
+                <button class="bpm-step-btn" id="btn-bpm-down" type="button" aria-label="Decrease BPM">−</button>
+                <span class="bpm-readout tabular" id="lbl-bpm">118 BPM</span>
+                <button class="bpm-step-btn" id="btn-bpm-up" type="button" aria-label="Increase BPM">+</button>
+              </div>
+              <button class="pill-btn sm" id="btn-tap-tempo" type="button">Tap</button>
+            </div>
+            <div class="beats-controls-row">
+              <button class="pill-btn sm" id="btn-beat-accent" type="button" aria-pressed="false">Accent</button>
+              <button class="pill-btn sm" id="btn-beat-library" type="button">My Beats</button>
+            </div>
+          </div>
+
+          <div class="mini-playhead" id="mini-playhead" aria-hidden="true"></div>
+
+          <div class="seq-grid" id="seq-grid"></div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <div class="segmented" role="group" aria-label="Step page">
+              <button type="button" class="active" data-beat-page="0">1–8</button>
+              <button type="button" data-beat-page="1">9–16</button>
+              <button type="button" data-beat-page="all">16</button>
+            </div>
+            <div class="beats-controls-row">
+              <button class="pill-btn sm active" id="btn-beat-follow" type="button" aria-pressed="true">Follow</button>
+              <button class="pill-btn sm" id="btn-beat-mutate" type="button">Mutate</button>
+              <button class="pill-btn sm danger" id="btn-beat-clear" type="button">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-pad" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:13px;font-weight:700;color:var(--text-secondary);">KIT</span>
+            <div class="segmented" id="kit-segmented" role="group" aria-label="Drum Kit">
+              <button type="button" class="active" data-kit="808">808</button>
+              <button type="button" data-kit="lofi">Lo-Fi</button>
+              <button type="button" data-kit="chip">Chip</button>
+              <button type="button" data-kit="acid">Acid</button>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <span>BPM</span>
+            <input type="range" id="slider-bpm" min="70" max="170" value="118" aria-label="Tempo BPM">
+            <span class="tabular" id="lbl-bpm-slider" style="text-align:right;">118</span>
+          </div>
+          <div class="slider-row">
+            <span>Swing</span>
+            <input type="range" id="slider-swing" min="0" max="60" value="8" aria-label="Swing percentage">
+            <span class="tabular" id="lbl-swing" style="text-align:right;">8%</span>
+          </div>
+
+          <div class="preset-strip" id="beat-presets" aria-label="Built-in Beat Presets"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: GYRO SKIING ==================== -->
+      <section id="view-ski" class="view-panel" aria-label="Gyro Skiing">
+        <div class="card">
+          <div class="game-hud">
+            <div class="hud-stats">
+              <div class="hud-stat">
+                <span class="hud-stat-label">Score</span>
+                <span class="hud-stat-val tabular" id="ski-score">0</span>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-stat-label">Dist</span>
+                <span class="hud-stat-val tabular" id="ski-dist">0m</span>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-stat-label">Combo</span>
+                <span class="hud-stat-val tabular" id="ski-combo">×1</span>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-stat-label">Best</span>
+                <span class="hud-stat-val tabular" id="ski-best">0</span>
+              </div>
+            </div>
+            <div class="beats-controls-row">
+              <div class="segmented" id="ski-mode-seg" role="group" aria-label="Ski Steering Mode">
+                <button type="button" class="active" data-ski-ctrl="tilt">Tilt</button>
+                <button type="button" data-ski-ctrl="touch">Touch</button>
+              </div>
+              <button class="pill-btn sm" id="btn-ski-zero" type="button" title="Recenter tilt">Zero</button>
+              <button class="pill-btn sm" id="btn-ski-pause" type="button" aria-label="Pause ski run">Pause</button>
+            </div>
+          </div>
+
+          <div class="canvas-stage ski-stage" id="ski-stage">
+            <canvas id="ski-canvas"></canvas>
+            <div class="stage-overlay" id="ski-overlay">
+              <h3 id="ski-ov-title">Alpine Dash</h3>
+              <p id="ski-ov-desc">Tilt your phone to carve through slalom gates, hit ramps for air, and dodge pines. Or switch to Touch to drag-steer.</p>
+              <div class="overlay-stats-grid hidden" id="ski-ov-stats">
+                <div class="overlay-stat-box"><div class="lbl">Final Score</div><div class="val tabular" id="ski-ov-score">0</div></div>
+                <div class="overlay-stat-box"><div class="lbl">Distance</div><div class="val tabular" id="ski-ov-dist">0m</div></div>
+                <div class="overlay-stat-box"><div class="lbl">Gates Cleared</div><div class="val tabular" id="ski-ov-gates">0</div></div>
+                <div class="overlay-stat-box"><div class="lbl">Max Combo</div><div class="val tabular" id="ski-ov-combo">×1</div></div>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+                <button class="pill-btn primary" id="btn-ski-start-tilt" type="button">Start with Tilt</button>
+                <button class="pill-btn" id="btn-ski-start-touch" type="button" style="background:rgba(255,255,255,0.18);color:#fff;">Play with Touch</button>
+              </div>
+              <span id="ski-ov-zone-hint" style="font-size:12px;color:rgba(255,255,255,0.68);">Hold screen while tilting to Tuck Boost (2× score)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-pad" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:14px;font-weight:700;" id="ski-zone-label">Zone: Bunny Hill</div>
+            <div style="font-size:12px;color:var(--text-secondary);" id="ski-ctrl-status">Steering: Tilt (Tap Start to enable gyro)</div>
+          </div>
+          <button class="pill-btn sm" id="btn-ski-scores" type="button">Top Runs</button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: LASER & MIRRORS ==================== -->
+      <section id="view-laser" class="view-panel" aria-label="Laser & Mirrors Puzzle">
+        <div class="card">
+          <div class="game-hud">
+            <div class="hud-stats">
+              <div class="hud-stat">
+                <span class="hud-stat-label" id="laser-tier-lbl">Novice</span>
+                <span class="hud-stat-val" id="laser-lvl-title">1. First Bounce</span>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-stat-label">Targets</span>
+                <span class="hud-stat-val tabular" id="laser-targets-lbl">0/1</span>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-stat-label">Moves</span>
+                <span class="hud-stat-val tabular" id="laser-moves-lbl">0</span>
+              </div>
+            </div>
+            <div class="beats-controls-row">
+              <button class="pill-btn sm" id="btn-laser-levels" type="button">Levels</button>
+              <button class="pill-btn sm" id="btn-laser-endless" type="button">Endless</button>
+            </div>
+          </div>
+
+          <div class="canvas-stage laser-stage" id="laser-stage">
+            <canvas id="laser-canvas"></canvas>
+            <div class="stage-overlay hidden" id="laser-overlay">
+              <h3 id="laser-ov-title">Target Locked!</h3>
+              <p id="laser-ov-desc">★★★ Solved in 1 move (Par 1)</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+                <button class="pill-btn primary" id="btn-laser-next" type="button">Next Level</button>
+                <button class="pill-btn" id="btn-laser-replay" type="button" style="background:rgba(255,255,255,0.18);color:#fff;">Replay</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="laser-tray">
+            <div class="tray-pieces">
+              <button class="tray-btn selected" id="tray-mirror" type="button">
+                <span>Mirror /</span>
+                <span class="tray-count tabular" id="tray-mirror-cnt">1</span>
+              </button>
+              <button class="tray-btn" id="tray-splitter" type="button">
+                <span>Splitter ⑂</span>
+                <span class="tray-count tabular" id="tray-splitter-cnt">0</span>
+              </button>
+              <button class="pill-btn sm danger hidden" id="btn-laser-remove" type="button">Remove</button>
+            </div>
+            <div class="beats-controls-row">
+              <button class="pill-btn sm" id="btn-laser-hint" type="button">Hint</button>
+              <button class="pill-btn sm" id="btn-laser-reset" type="button">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-pad" style="font-size:13px;color:var(--text-secondary);line-height:1.4;">
+          Tap an empty cell to place the selected piece. Tap a placed mirror to rotate <strong>/ ↔ \</strong>, or drag it to another cell.
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: SETTINGS ==================== -->
+      <section id="view-settings" class="view-panel" aria-label="Settings">
+        <div class="iphone-tip" id="iphone-tip-banner">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <div style="font-size:13px;line-height:1.4;">
+            <strong>Add to iPhone Home Screen:</strong> Tap Safari’s <strong>Share</strong> button, then choose <strong>Add to Home Screen</strong> for full-screen offline arcade play.
+          </div>
+        </div>
+
+        <div class="section-label">Appearance & Controls</div>
+        <div class="card">
+          <div class="list-row">
+            <div>
+              <div class="list-row-title">Appearance Mode</div>
+              <div class="list-row-sub">Light, Dark, or match iOS</div>
+            </div>
+            <div class="segmented" id="set-mode-seg" role="group" aria-label="Appearance Mode">
+              <button type="button" data-mode="system">Auto</button>
+              <button type="button" data-mode="light">Light</button>
+              <button type="button" data-mode="dark">Dark</button>
+            </div>
+          </div>
+          <div class="hairline-divider"></div>
+          <div class="swatch-row" id="set-theme-swatches" role="group" aria-label="Theme Palette"></div>
+          <div class="hairline-divider"></div>
+          <div class="list-row">
+            <div>
+              <div class="list-row-title">Navigation Style</div>
+              <div class="list-row-sub">Floating tab bar or compact pill</div>
+            </div>
+            <div class="segmented" id="set-nav-seg" role="group" aria-label="Navigation Style">
+              <button type="button" data-nav="tabbar">Tabs</button>
+              <button type="button" data-nav="compact">Pill</button>
+            </div>
+          </div>
+          <div class="hairline-divider"></div>
+          <div class="list-row">
+            <div>
+              <div class="list-row-title">Sound Effects</div>
+              <div class="list-row-sub">Synth audio, ski &amp; laser cues</div>
+            </div>
+            <button type="button" class="ios-switch" id="set-sound-switch" role="switch" aria-checked="true" aria-label="Sound Effects"></button>
+          </div>
+          <div class="hairline-divider"></div>
+          <div class="list-row">
+            <div>
+              <div class="list-row-title">Ski Tilt Sensitivity</div>
+              <div class="list-row-sub">Gyroscope steering response</div>
+            </div>
+            <div class="segmented" id="set-sens-seg" role="group" aria-label="Ski Sensitivity">
+              <button type="button" data-sens="gentle">Gentle</button>
+              <button type="button" data-sens="balanced">Med</button>
+              <button type="button" data-sens="snappy">Fast</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-label">Data Backup</div>
+        <div class="card card-pad" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:13px;color:var(--text-secondary);line-height:1.4;">
+            Export all custom beats, ski high scores, and laser puzzle progress as a single JSON backup file.
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="pill-btn primary" id="btn-export-json" type="button">Export JSON</button>
+            <button class="pill-btn hidden" id="btn-share-json" type="button">Share File</button>
+            <button class="pill-btn" id="btn-import-json" type="button">Import JSON</button>
+            <input type="file" id="import-file-input" accept=".json,application/json" style="display:none;">
+          </div>
+        </div>
+
+        <div class="section-label">Storage Health</div>
+        <div class="card">
+          <div class="list-row">
+            <span class="list-row-title">Saved Records</span>
+            <span class="list-row-val tabular" id="stat-record-count">0</span>
+          </div>
+          <div class="hairline-divider"></div>
+          <div class="list-row">
+            <span class="list-row-title">Last Saved</span>
+            <span class="list-row-val tabular" id="stat-last-saved">Never</span>
+          </div>
+          <div class="hairline-divider"></div>
+          <div class="list-row">
+            <span class="list-row-title">Last Backup</span>
+            <span class="list-row-val tabular" id="stat-last-backup">Never</span>
+          </div>
+          <div class="hairline-divider"></div>
+          <div class="list-row">
+            <span class="list-row-title">Storage Engine</span>
+            <span class="list-row-val" id="stat-engine">Checking…</span>
+          </div>
+          <div class="hairline-divider"></div>
+          <div class="list-row">
+            <span class="list-row-title">Persistent Storage</span>
+            <span class="list-row-val" id="stat-persist">Checking…</span>
+          </div>
+          <div class="hairline-divider"></div>
+          <div class="list-row">
+            <span class="list-row-title">Offline Cache</span>
+            <span class="list-row-val" id="stat-offline-status">Checking…</span>
+          </div>
+        </div>
+
+        <div class="section-label">Web App URL</div>
+        <div class="card card-pad" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="tabular" id="webapp-url-text" style="font-size:13px;word-break:break-all;color:var(--text-secondary);"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="pill-btn sm" id="btn-copy-url" type="button">Copy URL</button>
+            <button class="pill-btn sm" id="btn-open-url" type="button">Open URL</button>
+          </div>
+        </div>
+
+        <div class="section-label">App Maintenance</div>
+        <div class="card card-pad" style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="pill-btn" id="btn-force-refresh" type="button">Force Refresh App</button>
+          <button class="pill-btn danger" id="btn-clear-all" type="button">Clear All Data</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating Liquid Glass Bottom Tab Bar -->
+  <div class="tabbar-wrap">
+    <nav class="tabbar" id="main-tabbar" aria-label="Main Navigation">
+      <button type="button" class="tab-btn active" data-tab="beats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Beats</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="ski">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+        <span>Ski</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="laser">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 18 4"/><path d="M14 4h4v4"/><circle cx="5" cy="18" r="2"/><path d="M17 14 21 18 17 22"/></svg>
+        <span>Laser</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <button type="button" class="compact-nav-pill" id="compact-nav-pill" aria-label="Switch mini-app">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span id="compact-nav-label">Beats</span>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+  </div>
+
+  <!-- ==================== DIALOG SHEETS ==================== -->
+  <dialog class="ios-sheet" id="sheet-compact-nav" closedby="any">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-head">
+      <h2 class="sheet-title">Switch App</h2>
+      <button type="button" class="pill-btn sm" data-close-sheet="sheet-compact-nav">Done</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+      <button type="button" class="pill-btn" data-jump-tab="beats">Beat Sequencer</button>
+      <button type="button" class="pill-btn" data-jump-tab="ski">Gyro Skiing</button>
+      <button type="button" class="pill-btn" data-jump-tab="laser">Laser &amp; Mirrors</button>
+      <button type="button" class="pill-btn" data-jump-tab="settings">Settings</button>
+    </div>
+  </dialog>
+
+  <dialog class="ios-sheet" id="sheet-beats" closedby="any">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-head">
+      <h2 class="sheet-title">My Saved Beats</h2>
+      <button type="button" class="pill-btn sm" data-close-sheet="sheet-beats">Done</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <input type="text" class="text-input" id="input-beat-name" placeholder="Name your beat…" maxlength="32">
+      <button type="button" class="pill-btn primary" id="btn-save-beat">Save</button>
+    </div>
+    <div id="saved-beats-list"></div>
+  </dialog>
+
+  <dialog class="ios-sheet" id="sheet-ski-runs" closedby="any">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-head">
+      <h2 class="sheet-title">Top Ski Runs</h2>
+      <button type="button" class="pill-btn sm" data-close-sheet="sheet-ski-runs">Done</button>
+    </div>
+    <div id="ski-runs-list"></div>
+  </dialog>
+
+  <dialog class="ios-sheet" id="sheet-laser-levels" closedby="any">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-head">
+      <h2 class="sheet-title">Laser Levels (18)</h2>
+      <button type="button" class="pill-btn sm" data-close-sheet="sheet-laser-levels">Done</button>
+    </div>
+    <div id="laser-levels-grid"></div>
+  </dialog>
+
+  <dialog class="ios-sheet" id="sheet-import-preview" closedby="any">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-head">
+      <h2 class="sheet-title">Import Backup</h2>
+      <button type="button" class="pill-btn sm" data-close-sheet="sheet-import-preview">Cancel</button>
+    </div>
+    <p id="import-preview-summary" style="font-size:14px;color:var(--text-secondary);line-height:1.45;margin-top:0;"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+      <button type="button" class="pill-btn primary" id="btn-import-merge" style="flex:1;">Merge with Existing</button>
+      <button type="button" class="pill-btn danger" id="btn-import-replace" style="flex:1;">Replace All Data</button>
+    </div>
+  </dialog>
+
+  <dialog class="ios-sheet" id="sheet-clear-confirm" closedby="any">
+    <div class="sheet-grabber"></div>
+    <div class="sheet-head">
+      <h2 class="sheet-title">Clear All Data?</h2>
+      <button type="button" class="pill-btn sm" data-close-sheet="sheet-clear-confirm">Cancel</button>
+    </div>
+    <p style="font-size:14px;color:var(--text-secondary);line-height:1.45;margin-top:0;">
+      This deletes all saved beats, ski high scores, and laser puzzle progress from both IndexedDB and localStorage on this device.
+    </p>
+    <div style="display:flex;gap:10px;margin-top:12px;">
+      <button type="button" class="pill-btn" data-close-sheet="sheet-clear-confirm" style="flex:1;">Keep Data</button>
+      <button type="button" class="pill-btn danger" id="btn-confirm-clear-all" style="flex:1;">Delete Everything</button>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+
+      if (window.location.search && window.location.search.indexOf('_refresh=') !== -1) {
+        try {
+          var cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('_refresh');
+          window.history.replaceState(null, '', cleanUrl.toString());
+        } catch (err) {}
+      }
+
+      const APP_SLUG = 'pocket-play';
+      const CACHE_PREFIX = APP_SLUG + '-';
+      const LS_ENTRIES_KEY = APP_SLUG + '_v1_entries';
+      const LS_SETTINGS_KEY = APP_SLUG + '_v1_settings';
+      const LS_META_KEY = APP_SLUG + '_v1_meta';
+
+      const $ = (id) => document.getElementById(id);
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('visible'), 2300);
+      }
+
+      function openSheet(id) {
+        const dlg = $(id);
+        if (!dlg) return;
+        if (!dlg.open) dlg.showModal();
+      }
+      function closeSheet(id) {
+        const dlg = $(id);
+        if (dlg && dlg.open) dlg.close();
+      }
+      document.querySelectorAll('dialog.ios-sheet').forEach((dlg) => {
+        dlg.addEventListener('click', (e) => {
+          if (e.target === dlg) dlg.close();
+        });
+      });
+      document.querySelectorAll('[data-close-sheet]').forEach((btn) => {
+        btn.addEventListener('click', () => closeSheet(btn.getAttribute('data-close-sheet')));
+      });
+
+      /* ==================== DUAL-ENGINE STORAGE ==================== */
+      const StorageEngine = (function () {
+        const DB_NAME = 'PocketPlayDB';
+        const DB_VERSION = 1;
+        let db = null;
+        let idbAvailable = false;
+        let persistentGranted = false;
+
+        function openDB() {
+          return new Promise((resolve) => {
+            if (!('indexedDB' in window)) return resolve(null);
+            try {
+              const req = indexedDB.open(DB_NAME, DB_VERSION);
+              req.onupgradeneeded = function (e) {
+                const database = e.target.result;
+                if (!database.objectStoreNames.contains('entries')) {
+                  database.createObjectStore('entries', { keyPath: 'id' });
+                }
+                if (!database.objectStoreNames.contains('meta')) {
+                  database.createObjectStore('meta', { keyPath: 'key' });
+                }
+              };
+              req.onsuccess = (e) => { db = e.target.result; idbAvailable = true; resolve(db); };
+              req.onerror = () => resolve(null);
+              req.onblocked = () => resolve(null);
+            } catch (err) {
+              resolve(null);
+            }
+          });
+        }
+
+        function idbGetAll(storeName) {
+          return new Promise((resolve) => {
+            if (!db) return resolve([]);
+            try {
+              const tx = db.transaction(storeName, 'readonly');
+              const req = tx.objectStore(storeName).getAll();
+              req.onsuccess = () => resolve(req.result || []);
+              req.onerror = () => resolve([]);
+            } catch (err) {
+              resolve([]);
+            }
+          });
+        }
+
+        function idbPut(storeName, obj) {
+          return new Promise((resolve) => {
+            if (!db) return resolve(false);
+            try {
+              const tx = db.transaction(storeName, 'readwrite');
+              tx.objectStore(storeName).put(obj);
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            } catch (err) {
+              resolve(false);
+            }
+          });
+        }
+
+        function idbDelete(storeName, key) {
+          return new Promise((resolve) => {
+            if (!db) return resolve(false);
+            try {
+              const tx = db.transaction(storeName, 'readwrite');
+              tx.objectStore(storeName).delete(key);
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            } catch (err) {
+              resolve(false);
+            }
+          });
+        }
+
+        function idbReplaceAllEntries(entriesArray) {
+          return new Promise((resolve) => {
+            if (!db) return resolve(false);
+            try {
+              const tx = db.transaction('entries', 'readwrite');
+              const store = tx.objectStore('entries');
+              store.clear();
+              for (const item of entriesArray) store.put(item);
+              tx.oncomplete = () => resolve(true);
+              tx.onerror = () => resolve(false);
+            } catch (err) {
+              resolve(false);
+            }
+          });
+        }
+
+        function readLSJson(key, fallback) {
+          try {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+          } catch (err) {
+            return fallback;
+          }
+        }
+
+        function writeLSJson(key, val) {
+          try {
+            localStorage.setItem(key, JSON.stringify(val));
+            return true;
+          } catch (err) {
+            return false;
+          }
+        }
+
+        function syncEntriesToLS(map) {
+          const obj = {};
+          map.forEach((val, key) => { obj[key] = val; });
+          writeLSJson(LS_ENTRIES_KEY, obj);
+        }
+
+        const records = new Map();
+        let meta = { lastSavedAt: null, lastBackupAt: null };
+
+        async function init() {
+          await openDB();
+          if (navigator.storage && navigator.storage.persist) {
+            try { persistentGranted = await navigator.storage.persist(); } catch (e) {}
+          }
+
+          const lsObj = readLSJson(LS_ENTRIES_KEY, {});
+          if (lsObj && typeof lsObj === 'object') {
+            Object.keys(lsObj).forEach((k) => {
+              const item = lsObj[k];
+              if (item && item.id) records.set(item.id, item);
+            });
+          }
+
+          const idbItems = await idbGetAll('entries');
+          let idbNeedsBackfill = false;
+          for (const item of idbItems) {
+            if (!item || !item.id) continue;
+            const existing = records.get(item.id);
+            if (!existing || (item.updatedAt || 0) >= (existing.updatedAt || 0)) {
+              records.set(item.id, item);
+            } else {
+              idbNeedsBackfill = true;
+            }
+          }
+          if (records.size > idbItems.length) idbNeedsBackfill = true;
+
+          syncEntriesToLS(records);
+          if (idbNeedsBackfill && db) {
+            await idbReplaceAllEntries(Array.from(records.values()));
+          }
+
+          const lsMeta = readLSJson(LS_META_KEY, {});
+          const idbMetaRows = await idbGetAll('meta');
+          const idbMeta = {};
+          idbMetaRows.forEach((r) => { if (r && r.key) idbMeta[r.key] = r.value; });
+          meta.lastSavedAt = Math.max(lsMeta.lastSavedAt || 0, idbMeta.lastSavedAt || 0) || null;
+          meta.lastBackupAt = Math.max(lsMeta.lastBackupAt || 0, idbMeta.lastBackupAt || 0) || null;
+        }
+
+        function touchSaved() {
+          meta.lastSavedAt = Date.now();
+          writeLSJson(LS_META_KEY, meta);
+          idbPut('meta', { key: 'lastSavedAt', value: meta.lastSavedAt });
+        }
+
+        function touchBackup() {
+          meta.lastBackupAt = Date.now();
+          writeLSJson(LS_META_KEY, meta);
+          idbPut('meta', { key: 'lastBackupAt', value: meta.lastBackupAt });
+        }
+
+        function get(id) { return records.get(id) || null; }
+
+        function getByType(type) {
+          const out = [];
+          records.forEach((v) => { if (v && v.type === type) out.push(v); });
+          return out;
+        }
+
+        function put(record) {
+          const item = Object.assign({}, record, { updatedAt: record.updatedAt || Date.now() });
+          records.set(item.id, item);
+          syncEntriesToLS(records);
+          idbPut('entries', item);
+          touchSaved();
+          return item;
+        }
+
+        function remove(id) {
+          records.delete(id);
+          syncEntriesToLS(records);
+          idbDelete('entries', id);
+          touchSaved();
+        }
+
+        async function replaceAll(arr) {
+          records.clear();
+          for (const item of arr) {
+            if (item && item.id) records.set(item.id, item);
+          }
+          syncEntriesToLS(records);
+          await idbReplaceAllEntries(Array.from(records.values()));
+          touchSaved();
+        }
+
+        async function clearAll() {
+          records.clear();
+          syncEntriesToLS(records);
+          await idbReplaceAllEntries([]);
+          meta = { lastSavedAt: null, lastBackupAt: null };
+          writeLSJson(LS_META_KEY, meta);
+          idbPut('meta', { key: 'lastSavedAt', value: null });
+          idbPut('meta', { key: 'lastBackupAt', value: null });
+        }
+
+        function all() { return Array.from(records.values()); }
+        function getMeta() { return Object.assign({}, meta, { idbAvailable, persistentGranted, count: records.size }); }
+
+        return { init, get, getByType, put, remove, replaceAll, clearAll, all, getMeta, touchBackup, readLSJson, writeLSJson };
+      })();
+
+      /* ==================== APP SETTINGS & THEME ==================== */
+      const DEFAULT_SETTINGS = {
+        mode: 'system',
+        theme: 'classic',
+        nav: 'tabbar',
+        soundEnabled: true,
+        skiSensitivity: 'balanced',
+        activeTab: 'beats'
+      };
+      let settings = Object.assign({}, DEFAULT_SETTINGS, StorageEngine.readLSJson(LS_SETTINGS_KEY, {}) || {});
+
+      const THEME_BG_MAP = {
+        light: { classic: '#F2F2F7', botanical: '#F3F5F2', oceanic: '#F1F6F7', midnight: '#F3F3F8', accessible: '#F4F5F7' },
+        dark:  { classic: '#000000', botanical: '#0B0F0D', oceanic: '#071012', midnight: '#090910', accessible: '#0B0C0E' }
+      };
+
+      function applySettings() {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const resolvedMode = settings.mode === 'system' ? (prefersDark ? 'dark' : 'light') : settings.mode;
+        const root = document.documentElement;
+        root.setAttribute('data-mode', settings.mode);
+        root.setAttribute('data-resolved-mode', resolvedMode);
+        root.setAttribute('data-theme', settings.theme);
+        root.setAttribute('data-nav', settings.nav);
+
+        const metaTheme = $('meta-theme-color');
+        if (metaTheme) {
+          metaTheme.setAttribute('content', (THEME_BG_MAP[resolvedMode] && THEME_BG_MAP[resolvedMode][settings.theme]) || '#F2F2F7');
+        }
+        const sndSwitch = $('set-sound-switch');
+        if (sndSwitch) sndSwitch.setAttribute('aria-checked', settings.soundEnabled ? 'true' : 'false');
+        const sndLabel = $('sound-badge-label');
+        if (sndLabel) sndLabel.textContent = settings.soundEnabled ? 'On' : 'Off';
+
+        document.querySelectorAll('#set-mode-seg button').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-mode') === settings.mode);
+        });
+        document.querySelectorAll('#set-nav-seg button').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-nav') === settings.nav);
+        });
+        document.querySelectorAll('#set-sens-seg button').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-sens') === settings.skiSensitivity);
+        });
+        document.querySelectorAll('#set-theme-swatches .swatch-btn').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-theme-opt') === settings.theme);
+        });
+      }
+
+      function saveSettings() {
+        StorageEngine.writeLSJson(LS_SETTINGS_KEY, settings);
+        applySettings();
+      }
+
+      if (window.matchMedia) {
+        try {
+          window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applySettings());
+        } catch (e) {}
+      }
+
+      /* ==================== SHARED WEB AUDIO ENGINE ==================== */
+      const AudioEngine = (function () {
+        let ctx = null;
+        let master = null;
+        let noiseBuffer = null;
+
+        function ensureCtx() {
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            ctx = new AC();
+            master = ctx.createGain();
+            master.gain.value = 0.85;
+            master.connect(ctx.destination);
+            const len = ctx.sampleRate * 1.0;
+            noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+            const data = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+          }
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        }
+
+        function unlock() {
+          if (!settings.soundEnabled) return null;
+          return ensureCtx();
+        }
+
+        const PENTATONIC_BASS = [65.41, 77.78, 87.31, 98.00, 116.54, 130.81, 77.78, 98.00];
+        const PENTATONIC_SYNTH = [261.63, 311.13, 349.23, 392.00, 466.16, 523.25, 392.00, 311.13];
+
+        function triggerDrum(trackIdx, stepIdx, time, kit, accent) {
+          if (!settings.soundEnabled) return;
+          const ac = ensureCtx();
+          if (!ac) return;
+          const t = time || ac.currentTime;
+          const vel = accent ? 1.25 : 0.82;
+
+          if (trackIdx === 0) { // Kick
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            const startF = kit === 'chip' ? 180 : (kit === 'acid' ? 160 : 145);
+            const endF = kit === 'lofi' ? 48 : 38;
+            const dur = kit === 'chip' ? 0.14 : 0.28;
+            osc.type = kit === 'chip' ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(startF, t);
+            osc.frequency.exponentialRampToValueAtTime(endF, t + 0.085);
+            gain.gain.setValueAtTime(0.95 * vel, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            osc.connect(gain);
+            gain.connect(master);
+            osc.start(t);
+            osc.stop(t + dur + 0.02);
+          } else if (trackIdx === 1) { // Snare
+            const noise = ac.createBufferSource();
+            noise.buffer = noiseBuffer;
+            const hp = ac.createBiquadFilter();
+            hp.type = kit === 'lofi' ? 'bandpass' : 'highpass';
+            hp.frequency.setValueAtTime(kit === 'lofi' ? 1200 : 1600, t);
+            const nGain = ac.createGain();
+            nGain.gain.setValueAtTime(0.45 * vel, t);
+            nGain.gain.exponentialRampToValueAtTime(0.001, t + (kit === 'chip' ? 0.11 : 0.18));
+            noise.connect(hp);
+            hp.connect(nGain);
+            nGain.connect(master);
+            noise.start(t);
+            noise.stop(t + 0.2);
+
+            const body = ac.createOscillator();
+            const bGain = ac.createGain();
+            body.type = kit === 'chip' ? 'square' : 'triangle';
+            body.frequency.setValueAtTime(195, t);
+            body.frequency.exponentialRampToValueAtTime(95, t + 0.08);
+            bGain.gain.setValueAtTime(0.32 * vel, t);
+            bGain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+            body.connect(bGain);
+            bGain.connect(master);
+            body.start(t);
+            body.stop(t + 0.12);
+          } else if (trackIdx === 2) { // Hi-Hat
+            const noise = ac.createBufferSource();
+            noise.buffer = noiseBuffer;
+            const hp = ac.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.setValueAtTime(kit === 'lofi' ? 5200 : 7200, t);
+            const gain = ac.createGain();
+            gain.gain.setValueAtTime(0.28 * vel, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + (accent ? 0.09 : 0.045));
+            noise.connect(hp);
+            hp.connect(gain);
+            gain.connect(master);
+            noise.start(t);
+            noise.stop(t + 0.11);
+          } else if (trackIdx === 3) { // Clap
+            for (let p = 0; p < 3; p++) {
+              const offset = p * 0.011;
+              const noise = ac.createBufferSource();
+              noise.buffer = noiseBuffer;
+              const bp = ac.createBiquadFilter();
+              bp.type = 'bandpass';
+              bp.frequency.setValueAtTime(kit === 'chip' ? 2200 : 1450, t + offset);
+              bp.Q.value = 1.6;
+              const gain = ac.createGain();
+              gain.gain.setValueAtTime(0.32 * vel, t + offset);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + offset + (p === 2 ? 0.15 : 0.035));
+              noise.connect(bp);
+              bp.connect(gain);
+              gain.connect(master);
+              noise.start(t + offset);
+              noise.stop(t + offset + 0.17);
+            }
+          } else if (trackIdx === 4) { // Bass
+            const freq = PENTATONIC_BASS[stepIdx % PENTATONIC_BASS.length];
+            const osc = ac.createOscillator();
+            const flt = ac.createBiquadFilter();
+            const gain = ac.createGain();
+            osc.type = kit === 'acid' ? 'sawtooth' : (kit === 'chip' ? 'square' : 'triangle');
+            osc.frequency.setValueAtTime(freq, t);
+            flt.type = 'lowpass';
+            flt.frequency.setValueAtTime(kit === 'acid' ? 1300 : 520, t);
+            flt.frequency.exponentialRampToValueAtTime(180, t + 0.18);
+            flt.Q.value = kit === 'acid' ? 8 : 2;
+            gain.gain.setValueAtTime(0.42 * vel, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            osc.connect(flt);
+            flt.connect(gain);
+            gain.connect(master);
+            osc.start(t);
+            osc.stop(t + 0.24);
+          } else if (trackIdx === 5) { // Synth
+            const freq = PENTATONIC_SYNTH[stepIdx % PENTATONIC_SYNTH.length];
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = kit === 'chip' ? 'square' : (kit === 'lofi' ? 'sine' : 'sawtooth');
+            const flt = ac.createBiquadFilter();
+            flt.type = 'lowpass';
+            flt.frequency.setValueAtTime(kit === 'lofi' ? 1100 : 2400, t);
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.22 * vel, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
+            osc.connect(flt);
+            flt.connect(gain);
+            gain.connect(master);
+            osc.start(t);
+            osc.stop(t + 0.21);
+          }
+        }
+
+        function playTone(freq, dur, type, vol, endFreq) {
+          if (!settings.soundEnabled) return;
+          const ac = ensureCtx();
+          if (!ac) return;
+          const t = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+          gain.gain.setValueAtTime(vol || 0.2, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain);
+          gain.connect(master);
+          osc.start(t);
+          osc.stop(t + dur + 0.02);
+        }
+
+        function sfxGate(combo) {
+          const base = 523.25 * Math.pow(1.06, Math.min(combo, 12));
+          playTone(base, 0.12, 'triangle', 0.22, base * 1.25);
+        }
+        function sfxJump() { playTone(260, 0.18, 'sine', 0.22, 620); }
+        function sfxStar() { playTone(880, 0.12, 'sine', 0.2, 1320); }
+        function sfxCrash() {
+          if (!settings.soundEnabled) return;
+          const ac = ensureCtx();
+          if (!ac) return;
+          const t = ac.currentTime;
+          const noise = ac.createBufferSource();
+          noise.buffer = noiseBuffer;
+          const lp = ac.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(550, t);
+          const gain = ac.createGain();
+          gain.gain.setValueAtTime(0.45, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+          noise.connect(lp); lp.connect(gain); gain.connect(master);
+          noise.start(t); noise.stop(t + 0.38);
+          playTone(130, 0.28, 'sawtooth', 0.22, 48);
+        }
+        function sfxClick() { playTone(640, 0.045, 'triangle', 0.12, 420); }
+        function sfxWin() {
+          if (!settings.soundEnabled) return;
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          const ac = ensureCtx();
+          if (!ac) return;
+          notes.forEach((f, idx) => {
+            const t = ac.currentTime + idx * 0.08;
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.22, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+            osc.connect(g); g.connect(master);
+            osc.start(t); osc.stop(t + 0.3);
+          });
+        }
+
+        return { unlock, getContext: ensureCtx, triggerDrum, sfxGate, sfxJump, sfxStar, sfxCrash, sfxClick, sfxWin };
+      })();
+
+      /* ==================== TAB NAVIGATION & FLUSH ==================== */
+      const TAB_TITLES = {
+        beats: ['Pocket Play', 'Beat Sequencer'],
+        ski: ['Pocket Play', 'Alpine Dash'],
+        laser: ['Pocket Play', 'Laser & Mirrors'],
+        settings: ['Pocket Play', 'Settings']
+      };
+
+      let pendingTextFlushers = [];
+      function flushPendingText() {
+        pendingTextFlushers.forEach((fn) => { try { fn(); } catch (e) {} });
+      }
+
+      let currentTab = settings.activeTab || 'beats';
+      const tabHooks = {};
+
+      function switchTab(tabId) {
+        if (!TAB_TITLES[tabId]) tabId = 'beats';
+        flushPendingText();
+        if (currentTab !== tabId && tabHooks[currentTab] && tabHooks[currentTab].onLeave) {
+          tabHooks[currentTab].onLeave();
+        }
+        currentTab = tabId;
+        settings.activeTab = tabId;
+        StorageEngine.writeLSJson(LS_SETTINGS_KEY, settings);
+
+        document.querySelectorAll('.view-panel').forEach((p) => {
+          p.classList.toggle('active', p.id === 'view-' + tabId);
+        });
+        document.querySelectorAll('#main-tabbar .tab-btn').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tabId);
+        });
+        $('header-kicker').textContent = TAB_TITLES[tabId][0];
+        $('header-title').textContent = TAB_TITLES[tabId][1];
+        $('compact-nav-label').textContent = tabId.charAt(0).toUpperCase() + tabId.slice(1);
+
+        if (tabHooks[tabId] && tabHooks[tabId].onShow) {
+          tabHooks[tabId].onShow();
+        }
+      }
+
+      document.querySelectorAll('#main-tabbar .tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+      $('compact-nav-pill').addEventListener('click', () => openSheet('sheet-compact-nav'));
+      document.querySelectorAll('[data-jump-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          closeSheet('sheet-compact-nav');
+          switchTab(btn.getAttribute('data-jump-tab'));
+        });
+      });
+
+      window.addEventListener('blur', flushPendingText);
+      window.addEventListener('pagehide', flushPendingText);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          flushPendingText();
+          if (tabHooks[currentTab] && tabHooks[currentTab].onHide) tabHooks[currentTab].onHide();
+        }
+      });
+
+      /* ==================== 1. BEAT SEQUENCER ==================== */
+      const BeatsApp = (function () {
+        const TRACKS = [
+          { name: 'Kick',  color: 'var(--track-0)' },
+          { name: 'Snare', color: 'var(--track-1)' },
+          { name: 'Hat',   color: 'var(--track-2)' },
+          { name: 'Clap',  color: 'var(--track-3)' },
+          { name: 'Bass',  color: 'var(--track-4)' },
+          { name: 'Synth', color: 'var(--track-5)' }
+        ];
+
+        const PRESETS = [
+          {
+            name: 'House Pulse', bpm: 122, swing: 8, kit: '808',
+            grid: [
+              [2,0,0,0, 1,0,0,0, 2,0,0,0, 1,0,0,0],
+              [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+              [0,0,2,0, 0,0,2,0, 0,0,2,0, 0,0,2,1],
+              [0,0,0,0, 2,0,0,0, 0,0,0,0, 2,0,0,1],
+              [2,0,0,1, 0,0,1,0, 2,0,1,0, 0,1,0,0],
+              [0,0,1,0, 0,1,0,0, 0,0,2,0, 0,0,1,0]
+            ]
+          },
+          {
+            name: 'Trap Bounce', bpm: 140, swing: 12, kit: '808',
+            grid: [
+              [2,0,0,0, 0,0,1,0, 0,0,2,0, 0,1,0,0],
+              [0,0,0,0, 0,0,0,0, 2,0,0,0, 0,0,0,0],
+              [1,1,2,1, 1,1,1,2, 1,1,1,1, 2,1,1,1],
+              [0,0,0,0, 0,0,0,0, 2,0,0,0, 0,0,1,0],
+              [2,0,0,0, 0,0,2,0, 0,0,1,0, 0,0,1,0],
+              [1,0,0,1, 0,0,0,0, 1,0,0,2, 0,0,0,0]
+            ]
+          },
+          {
+            name: 'Lo-Fi Chill', bpm: 84, swing: 28, kit: 'lofi',
+            grid: [
+              [2,0,0,0, 0,0,1,0, 0,1,0,0, 0,0,0,1],
+              [0,0,0,0, 2,0,0,0, 0,0,0,0, 2,0,0,0],
+              [1,0,1,0, 1,0,2,0, 1,0,1,0, 1,0,1,1],
+              [0,0,0,0, 0,0,0,0, 0,0,0,0, 1,0,0,0],
+              [2,0,0,0, 0,1,0,0, 1,0,0,0, 0,0,1,0],
+              [2,0,0,1, 0,0,1,0, 0,0,2,0, 0,1,0,0]
+            ]
+          },
+          {
+            name: 'Funk Break', bpm: 106, swing: 22, kit: '808',
+            grid: [
+              [2,0,1,0, 0,0,0,1, 0,0,2,0, 0,0,0,0],
+              [0,0,0,0, 2,0,0,1, 0,1,0,0, 2,0,0,1],
+              [1,1,2,1, 1,1,1,1, 2,1,1,1, 1,1,2,1],
+              [0,0,0,0, 1,0,0,0, 0,0,0,0, 2,0,0,0],
+              [2,0,1,0, 0,1,0,0, 2,0,0,1, 0,1,0,0],
+              [0,0,0,0, 1,0,0,1, 0,0,1,0, 0,0,2,0]
+            ]
+          },
+          {
+            name: 'Chiptune', bpm: 132, swing: 0, kit: 'chip',
+            grid: [
+              [2,0,0,0, 1,0,0,0, 2,0,1,0, 1,0,0,0],
+              [0,0,0,0, 2,0,0,0, 0,0,0,0, 2,0,1,0],
+              [1,0,1,1, 1,0,1,1, 1,0,1,1, 1,0,2,0],
+              [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0],
+              [2,0,1,0, 2,0,1,0, 1,0,2,0, 1,0,2,0],
+              [2,0,1,0, 0,2,0,1, 2,0,1,0, 0,2,1,2]
+            ]
+          },
+          {
+            name: 'Acid 303', bpm: 128, swing: 6, kit: 'acid',
+            grid: [
+              [2,0,0,0, 2,0,0,0, 2,0,0,0, 2,0,0,0],
+              [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1],
+              [1,0,2,0, 1,0,2,0, 1,0,2,0, 1,0,2,1],
+              [0,0,0,0, 2,0,0,0, 0,0,0,0, 2,0,0,0],
+              [2,1,0,2, 1,0,2,0, 1,2,0,1, 2,0,1,2],
+              [0,0,1,0, 0,0,0,1, 0,0,2,0, 0,1,0,0]
+            ]
+          }
+        ];
+
+        let state = {
+          bpm: 118,
+          swing: 8,
+          kit: '808',
+          muted: [false, false, false, false, false, false],
+          grid: PRESETS[0].grid.map((r) => r.slice()),
+          presetIdx: 0
+        };
+
+        let page = '0'; // '0', '1', 'all'
+        let followPlayhead = true;
+        let accentBrush = false;
+        let isPlaying = false;
+        let currentStep = 0;
+        let nextNoteTime = 0;
+        let schedulerTimer = null;
+        let uiRaf = null;
+        let lastDrawnStep = -1;
+        let tapTimes = [];
+
+        function persistCurrent() {
+          StorageEngine.put({
+            id: 'beat_current',
+            type: 'beat_state',
+            data: state
+          });
+        }
+
+        function loadFromStorage() {
+          const saved = StorageEngine.get('beat_current');
+          if (saved && saved.data && Array.isArray(saved.data.grid) && saved.data.grid.length === 6) {
+            state = Object.assign({}, state, saved.data);
+          }
+        }
+
+        function renderPresets() {
+          const strip = $('beat-presets');
+          strip.innerHTML = '';
+          PRESETS.forEach((p, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'preset-chip' + (state.presetIdx === idx ? ' active' : '');
+            btn.textContent = p.name;
+            btn.addEventListener('click', () => {
+              state.bpm = p.bpm;
+              state.swing = p.swing;
+              state.kit = p.kit;
+              state.grid = p.grid.map((r) => r.slice());
+              state.muted = [false, false, false, false, false, false];
+              state.presetIdx = idx;
+              syncControls();
+              renderGrid();
+              persistCurrent();
+              showToast('Loaded ' + p.name);
+            });
+            strip.appendChild(btn);
+          });
+        }
+
+        function renderMiniPlayhead() {
+          const el = $('mini-playhead');
+          el.innerHTML = '';
+          for (let s = 0; s < 16; s++) {
+            const div = document.createElement('div');
+            div.className = 'mini-step' + (s % 4 === 0 ? ' beat-start' : '');
+            div.dataset.step = String(s);
+            el.appendChild(div);
+          }
+        }
+
+        let paintVal = null;
+        let paintTrack = -1;
+
+        function getVisibleSteps() {
+          if (page === 'all') return Array.from({ length: 16 }, (_, i) => i);
+          const start = page === '1' ? 8 : 0;
+          return Array.from({ length: 8 }, (_, i) => start + i);
+        }
+
+        function renderGrid() {
+          const gridEl = $('seq-grid');
+          gridEl.classList.toggle('view-16', page === 'all');
+          gridEl.innerHTML = '';
+          const steps = getVisibleSteps();
+
+          TRACKS.forEach((tr, tIdx) => {
+            const row = document.createElement('div');
+            row.className = 'seq-row';
+            row.style.setProperty('--track-color', tr.color);
+
+            const badge = document.createElement('button');
+            badge.type = 'button';
+            badge.className = 'track-badge' + (state.muted[tIdx] ? ' muted' : '');
+            badge.textContent = tr.name;
+            badge.addEventListener('click', () => {
+              state.muted[tIdx] = !state.muted[tIdx];
+              badge.classList.toggle('muted', state.muted[tIdx]);
+              persistCurrent();
+            });
+            row.appendChild(badge);
+
+            const pads = document.createElement('div');
+            pads.className = 'track-pads';
+            steps.forEach((sIdx) => {
+              const cell = document.createElement('button');
+              cell.type = 'button';
+              cell.className = 'pad-cell';
+              if (Math.floor(sIdx / 4) % 2 === 1) cell.classList.add('beat-group-alt');
+              const val = state.grid[tIdx][sIdx];
+              if (val > 0) cell.classList.add('on');
+              if (val === 2) cell.classList.add('accent');
+              cell.dataset.track = String(tIdx);
+              cell.dataset.step = String(sIdx);
+              cell.setAttribute('aria-label', `${tr.name} step ${sIdx + 1}`);
+              pads.appendChild(cell);
+            });
+            row.appendChild(pads);
+            gridEl.appendChild(row);
+          });
+          updatePlayheadUI(isPlaying ? currentStep : -1);
+        }
+
+        function applyPadCell(cell, val) {
+          const tIdx = Number(cell.dataset.track);
+          const sIdx = Number(cell.dataset.step);
+          if (Number.isNaN(tIdx) || Number.isNaN(sIdx)) return;
+          state.grid[tIdx][sIdx] = val;
+          state.presetIdx = -1;
+          cell.classList.toggle('on', val > 0);
+          cell.classList.toggle('accent', val === 2);
+          if (val > 0 && !isPlaying) {
+            AudioEngine.unlock();
+            AudioEngine.triggerDrum(tIdx, sIdx, 0, state.kit, val === 2);
+          }
+        }
+
+        function setupGridPointer() {
+          const gridEl = $('seq-grid');
+          gridEl.addEventListener('pointerdown', (e) => {
+            const cell = e.target.closest('.pad-cell');
+            if (!cell) return;
+            AudioEngine.unlock();
+            const tIdx = Number(cell.dataset.track);
+            const sIdx = Number(cell.dataset.step);
+            const cur = state.grid[tIdx][sIdx];
+            if (accentBrush) {
+              paintVal = cur === 2 ? 0 : 2;
+            } else {
+              paintVal = cur > 0 ? 0 : 1;
+            }
+            paintTrack = tIdx;
+            applyPadCell(cell, paintVal);
+            if (cell.setPointerCapture) {
+              try { gridEl.setPointerCapture(e.pointerId); } catch (err) {}
+            }
+          });
+
+          gridEl.addEventListener('pointermove', (e) => {
+            if (paintVal === null) return;
+            const target = document.elementFromPoint(e.clientX, e.clientY);
+            const cell = target && target.closest ? target.closest('.pad-cell') : null;
+            if (!cell) return;
+            const tIdx = Number(cell.dataset.track);
+            const sIdx = Number(cell.dataset.step);
+            if (tIdx === paintTrack && state.grid[tIdx][sIdx] !== paintVal) {
+              applyPadCell(cell, paintVal);
+            }
+          });
+
+          const endPaint = () => {
+            if (paintVal !== null) {
+              paintVal = null;
+              paintTrack = -1;
+              renderPresets();
+              persistCurrent();
+            }
+          };
+          gridEl.addEventListener('pointerup', endPaint);
+          gridEl.addEventListener('pointercancel', endPaint);
+        }
+
+        function syncControls() {
+          $('lbl-bpm').textContent = state.bpm + ' BPM';
+          if ($('lbl-bpm-slider')) $('lbl-bpm-slider').textContent = String(state.bpm);
+          $('slider-bpm').value = String(state.bpm);
+          $('slider-swing').value = String(state.swing);
+          $('lbl-swing').textContent = state.swing + '%';
+          document.querySelectorAll('#kit-segmented button').forEach((b) => {
+            b.classList.toggle('active', b.getAttribute('data-kit') === state.kit);
+          });
+          renderPresets();
+        }
+
+        function scheduleStep(step, time) {
+          for (let t = 0; t < 6; t++) {
+            if (state.muted[t]) continue;
+            const val = state.grid[t][step];
+            if (val > 0) {
+              AudioEngine.triggerDrum(t, step, time, state.kit, val === 2);
+            }
+          }
+        }
+
+        function advanceStep() {
+          const secondsPerBeat = 60.0 / state.bpm;
+          const sixteenth = secondsPerBeat * 0.25;
+          const swingOffset = (state.swing / 100) * (sixteenth * 0.55);
+          // Even steps wait slightly longer, odd steps slightly shorter
+          nextNoteTime += (currentStep % 2 === 0) ? (sixteenth + swingOffset) : (sixteenth - swingOffset);
+          currentStep = (currentStep + 1) % 16;
+        }
+
+        function schedulerTick() {
+          const ac = AudioEngine.getContext();
+          if (!ac) return;
+          while (nextNoteTime < ac.currentTime + 0.1) {
+            scheduleStep(currentStep, nextNoteTime);
+            advanceStep();
+          }
+        }
+
+        function updatePlayheadUI(step) {
+          document.querySelectorAll('#mini-playhead .mini-step').forEach((el, idx) => {
+            el.classList.toggle('playing', idx === step);
+          });
+          document.querySelectorAll('#seq-grid .pad-cell.playhead').forEach((el) => {
+            el.classList.remove('playhead');
+          });
+          if (step >= 0) {
+            document.querySelectorAll(`#seq-grid .pad-cell[data-step="${step}"]`).forEach((el) => {
+              el.classList.add('playhead');
+            });
+          }
+        }
+
+        function uiLoop() {
+          if (!isPlaying) return;
+          const step = (currentStep + 15) % 16;
+          if (step !== lastDrawnStep) {
+            lastDrawnStep = step;
+            if (followPlayhead && page !== 'all') {
+              const targetPage = step >= 8 ? '1' : '0';
+              if (targetPage !== page) {
+                page = targetPage;
+                document.querySelectorAll('[data-beat-page]').forEach((b) => {
+                  b.classList.toggle('active', b.getAttribute('data-beat-page') === page);
+                });
+                renderGrid();
+              }
+            }
+            updatePlayheadUI(step);
+          }
+          uiRaf = requestAnimationFrame(uiLoop);
+        }
+
+        function togglePlay(forceStop) {
+          if (isPlaying || forceStop) {
+            isPlaying = false;
+            clearInterval(schedulerTimer);
+            schedulerTimer = null;
+            cancelAnimationFrame(uiRaf);
+            updatePlayheadUI(-1);
+            $('lbl-beat-play').textContent = 'Play';
+            $('icon-beat-play').innerHTML = '<polygon points="6 4 20 12 6 20 6 4"/>';
+            return;
+          }
+          const ac = AudioEngine.unlock() || AudioEngine.getContext();
+          if (!ac) return;
+          isPlaying = true;
+          currentStep = 0;
+          lastDrawnStep = -1;
+          nextNoteTime = ac.currentTime + 0.04;
+          schedulerTimer = setInterval(schedulerTick, 25);
+          uiRaf = requestAnimationFrame(uiLoop);
+          $('lbl-beat-play').textContent = 'Stop';
+          $('icon-beat-play').innerHTML = '<rect x="6" y="5" width="12" height="14" rx="2"/>';
+        }
+
+        function mutatePattern() {
+          for (let t = 0; t < 6; t++) {
+            for (let s = 0; s < 16; s++) {
+              if (t === 0 && s % 4 === 0) {
+                state.grid[t][s] = 2;
+              } else if (t === 1 && (s === 4 || s === 12)) {
+                state.grid[t][s] = 2;
+              } else if (Math.random() < (t === 2 ? 0.45 : 0.16)) {
+                state.grid[t][s] = Math.random() < 0.25 ? 2 : 1;
+              } else if (Math.random() < 0.45) {
+                state.grid[t][s] = 0;
+              }
+            }
+          }
+          state.presetIdx = -1;
+          syncControls();
+          renderGrid();
+          persistCurrent();
+          showToast('Pattern mutated');
+        }
+
+        function renderSavedBeatsSheet() {
+          const listEl = $('saved-beats-list');
+          const items = StorageEngine.getByType('beat').sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          if (!items.length) {
+            listEl.innerHTML = '<p style="font-size:14px;color:var(--text-secondary);text-align:center;padding:16px 0;">No saved beats yet. Name and save your groove above.</p>';
+            return;
+          }
+          listEl.innerHTML = '';
+          items.forEach((item) => {
+            const row = document.createElement('div');
+            row.className = 'saved-beat-item';
+            const info = document.createElement('div');
+            info.style.minWidth = '0';
+            info.innerHTML = `<div style="font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(item.name || 'Untitled')}</div><div style="font-size:12px;color:var(--text-secondary);">${item.data.bpm} BPM · ${String(item.data.kit).toUpperCase()}</div>`;
+            const btns = document.createElement('div');
+            btns.style.display = 'flex';
+            btns.style.gap = '6px';
+
+            const loadBtn = document.createElement('button');
+            loadBtn.type = 'button';
+            loadBtn.className = 'pill-btn sm primary';
+            loadBtn.textContent = 'Load';
+            loadBtn.addEventListener('click', () => {
+              state = Object.assign({}, state, JSON.parse(JSON.stringify(item.data)));
+              state.presetIdx = -1;
+              syncControls();
+              renderGrid();
+              persistCurrent();
+              closeSheet('sheet-beats');
+              showToast('Loaded ' + item.name);
+            });
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'pill-btn sm danger';
+            delBtn.textContent = 'Del';
+            delBtn.addEventListener('click', () => {
+              StorageEngine.remove(item.id);
+              renderSavedBeatsSheet();
+              SettingsApp.refreshStats();
+            });
+
+            btns.appendChild(loadBtn);
+            btns.appendChild(delBtn);
+            row.appendChild(info);
+            row.appendChild(btns);
+            listEl.appendChild(row);
+          });
+        }
+
+        function init() {
+          loadFromStorage();
+          renderMiniPlayhead();
+          syncControls();
+          renderGrid();
+          setupGridPointer();
+
+          $('btn-beat-play').addEventListener('click', () => togglePlay(false));
+          $('btn-bpm-down').addEventListener('click', () => {
+            state.bpm = Math.max(70, state.bpm - 2);
+            syncControls(); persistCurrent();
+          });
+          $('btn-bpm-up').addEventListener('click', () => {
+            state.bpm = Math.min(170, state.bpm + 2);
+            syncControls(); persistCurrent();
+          });
+          $('slider-bpm').addEventListener('input', (e) => {
+            state.bpm = Number(e.target.value);
+            syncControls(); persistCurrent();
+          });
+          $('slider-swing').addEventListener('input', (e) => {
+            state.swing = Number(e.target.value);
+            syncControls(); persistCurrent();
+          });
+          $('btn-tap-tempo').addEventListener('click', () => {
+            const now = performance.now();
+            if (tapTimes.length && now - tapTimes[tapTimes.length - 1] > 2000) tapTimes = [];
+            tapTimes.push(now);
+            if (tapTimes.length > 5) tapTimes.shift();
+            if (tapTimes.length >= 2) {
+              const avg = (tapTimes[tapTimes.length - 1] - tapTimes[0]) / (tapTimes.length - 1);
+              state.bpm = Math.max(70, Math.min(170, Math.round(60000 / avg)));
+              syncControls(); persistCurrent();
+            }
+          });
+          $('btn-beat-accent').addEventListener('click', () => {
+            accentBrush = !accentBrush;
+            $('btn-beat-accent').classList.toggle('active', accentBrush);
+            $('btn-beat-accent').setAttribute('aria-pressed', String(accentBrush));
+          });
+          $('btn-beat-follow').addEventListener('click', () => {
+            followPlayhead = !followPlayhead;
+            $('btn-beat-follow').classList.toggle('active', followPlayhead);
+            $('btn-beat-follow').setAttribute('aria-pressed', String(followPlayhead));
+          });
+          $('btn-beat-mutate').addEventListener('click', mutatePattern);
+          $('btn-beat-clear').addEventListener('click', () => {
+            state.grid = Array.from({ length: 6 }, () => Array(16).fill(0));
+            state.presetIdx = -1;
+            syncControls(); renderGrid(); persistCurrent();
+            showToast('Grid cleared');
+          });
+          document.querySelectorAll('[data-beat-page]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              page = btn.getAttribute('data-beat-page');
+              document.querySelectorAll('[data-beat-page]').forEach((b) => {
+                b.classList.toggle('active', b.getAttribute('data-beat-page') === page);
+              });
+              renderGrid();
+            });
+          });
+          document.querySelectorAll('#kit-segmented button').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.kit = btn.getAttribute('data-kit');
+              syncControls(); persistCurrent();
+            });
+          });
+          $('btn-beat-library').addEventListener('click', () => {
+            renderSavedBeatsSheet();
+            openSheet('sheet-beats');
+          });
+          $('btn-save-beat').addEventListener('click', () => {
+            const input = $('input-beat-name');
+            const name = (input.value || '').trim() || ('Beat ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+            StorageEngine.put({
+              id: 'beat_' + Date.now(),
+              type: 'beat',
+              name,
+              data: JSON.parse(JSON.stringify(state))
+            });
+            input.value = '';
+            renderSavedBeatsSheet();
+            SettingsApp.refreshStats();
+            showToast('Saved "' + name + '"');
+          });
+        }
+
+        function reloadFromStorage() {
+          loadFromStorage();
+          syncControls();
+          renderGrid();
+        }
+
+        return {
+          init,
+          reloadFromStorage,
+          onLeave: () => togglePlay(true),
+          onHide: () => togglePlay(true)
+        };
+      })();
+
+      /* ==================== 2. GYRO SKIING GAME ==================== */
+      const SkiApp = (function () {
+        const canvas = $('ski-canvas');
+        const ctx = canvas.getContext('2d');
+        const stage = $('ski-stage');
+
+        let w = 360, h = 420, dpr = 1;
+        let running = false;
+        let paused = false;
+        let gameOver = false;
+        let rafId = null;
+        let lastTs = 0;
+
+        let ctrlMode = 'tilt'; // 'tilt' | 'touch'
+        let gyroListening = false;
+        let rawGamma = 0;
+        let zeroGamma = 0;
+        let smoothTilt = 0;
+        let touchSteer = 0;
+        let touchActive = false;
+        let tucking = false;
+        let keys = { left: false, right: false };
+
+        let bestScore = 0;
+        let skier = { x: 180, y: 120, vx: 0, angle: 0, air: 0, airVel: 0, invuln: 0 };
+        let distance = 0;
+        let score = 0;
+        let gatesCleared = 0;
+        let combo = 1;
+        let maxCombo = 1;
+        let speed = 230;
+        let spawnTimer = 0;
+        let gateTimer = 1.1;
+
+        let objects = []; // trees, rocks, gates, ramps, stars, ice
+        let tracks = [];  // { x1, y1, x2, y2, alpha }
+        let particles = []; // { x, y, vx, vy, r, life, color }
+
+        function loadBest() {
+          const runs = StorageEngine.getByType('ski_run');
+          bestScore = runs.reduce((m, r) => Math.max(m, r.score || 0), 0);
+          $('ski-best').textContent = String(bestScore);
+        }
+
+        function resizeCanvas() {
+          const rect = stage.getBoundingClientRect();
+          if (rect.width < 20 || rect.height < 20) return;
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          w = rect.width;
+          h = rect.height;
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          if (!running) {
+            skier.x = w * 0.5;
+            skier.y = Math.min(130, h * 0.28);
+            draw();
+          }
+        }
+
+        function onDeviceOrientation(e) {
+          if (typeof e.gamma === 'number') {
+            rawGamma = e.gamma;
+          }
+        }
+
+        function attachGyroListener() {
+          if (gyroListening) return;
+          window.addEventListener('deviceorientation', onDeviceOrientation, true);
+          gyroListening = true;
+        }
+
+        function startWithMode(mode) {
+          AudioEngine.unlock();
+          if (mode === 'tilt') {
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+              // Must invoke synchronously within tap handler
+              DeviceOrientationEvent.requestPermission()
+                .then((res) => {
+                  if (res === 'granted') {
+                    attachGyroListener();
+                    setCtrlMode('tilt');
+                    zeroGamma = rawGamma;
+                    beginRun();
+                  } else {
+                    setCtrlMode('touch');
+                    showToast('Motion denied — switched to Touch steer');
+                    beginRun();
+                  }
+                })
+                .catch(() => {
+                  setCtrlMode('touch');
+                  showToast('Using Touch steer');
+                  beginRun();
+                });
+              return;
+            }
+            if ('DeviceOrientationEvent' in window) {
+              attachGyroListener();
+              setCtrlMode('tilt');
+              zeroGamma = rawGamma;
+            } else {
+              setCtrlMode('touch');
+            }
+          } else {
+            setCtrlMode('touch');
+          }
+          beginRun();
+        }
+
+        function setCtrlMode(mode) {
+          ctrlMode = mode;
+          document.querySelectorAll('#ski-mode-seg button').forEach((b) => {
+            b.classList.toggle('active', b.getAttribute('data-ski-ctrl') === mode);
+          });
+          $('ski-ctrl-status').textContent = mode === 'tilt'
+            ? (gyroListening ? 'Steering: Tilt active (Tap Zero to recenter)' : 'Steering: Tilt (Tap Start to enable gyro)')
+            : 'Steering: Touch drag anywhere on slope (or ←/→)';
+        }
+
+        function beginRun() {
+          resizeCanvas();
+          skier = { x: w * 0.5, y: Math.min(130, h * 0.28), vx: 0, angle: 0, air: 0, airVel: 0, invuln: 0 };
+          distance = 0;
+          score = 0;
+          gatesCleared = 0;
+          combo = 1;
+          maxCombo = 1;
+          speed = 235;
+          spawnTimer = 0.25;
+          gateTimer = 1.0;
+          objects = [];
+          tracks = [];
+          particles = [];
+          tucking = false;
+          paused = false;
+          gameOver = false;
+          running = true;
+
+          $('ski-overlay').classList.add('hidden');
+          $('ski-ov-stats').classList.add('hidden');
+          $('btn-ski-pause').textContent = 'Pause';
+          updateHUD();
+          lastTs = performance.now();
+          cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(loop);
+        }
+
+        function getZoneInfo(distMeters) {
+          if (distMeters < 200) return { name: 'Bunny Hill', mult: 1.0, obsRate: 0.55 };
+          if (distMeters < 500) return { name: 'Blue Run', mult: 1.18, obsRate: 0.42 };
+          if (distMeters < 950) return { name: 'Black Diamond', mult: 1.38, obsRate: 0.33 };
+          if (distMeters < 1500) return { name: 'Double Black', mult: 1.58, obsRate: 0.27 };
+          return { name: 'Avalanche!', mult: 1.82, obsRate: 0.22 };
+        }
+
+        function spawnRow(distMeters) {
+          const zone = getZoneInfo(distMeters);
+          const margin = 24;
+          const roll = Math.random();
+          if (roll < 0.16) {
+            // Jump Ramp
+            objects.push({ kind: 'ramp', x: margin + Math.random() * (w - margin * 2), y: h + 40, r: 22 });
+          } else if (roll < 0.30) {
+            // Golden Star
+            objects.push({ kind: 'star', x: margin + Math.random() * (w - margin * 2), y: h + 30, r: 14 });
+          } else if (roll < 0.40) {
+            // Ice Patch
+            objects.push({ kind: 'ice', x: margin + Math.random() * (w - margin * 2), y: h + 45, rx: 32, ry: 20 });
+          } else {
+            const count = distMeters > 600 && Math.random() < 0.45 ? 2 : 1;
+            for (let i = 0; i < count; i++) {
+              const kind = Math.random() < 0.72 ? 'tree' : 'rock';
+              const x = margin + Math.random() * (w - margin * 2);
+              if (Math.abs(x - skier.x) < 18 && i > 0) continue;
+              objects.push({ kind, x, y: h + 45 + i * 24, r: kind === 'tree' ? 15 : 14 });
+            }
+          }
+          spawnTimer = zone.obsRate * (0.7 + Math.random() * 0.6);
+        }
+
+        function spawnGate() {
+          const gateWidth = Math.max(76, 108 - distance * 0.015);
+          const cx = gateWidth * 0.65 + Math.random() * (w - gateWidth * 1.3);
+          const color = Math.random() < 0.5 ? '#EF4444' : '#0EA5E9';
+          objects.push({ kind: 'gate', x: cx, y: h + 40, width: gateWidth, color, cleared: false });
+          gateTimer = 2.0 + Math.random() * 1.1;
+        }
+
+        function addSnowParticles(x, y, count, color) {
+          for (let i = 0; i < count; i++) {
+            particles.push({
+              x, y,
+              vx: (Math.random() - 0.5) * 90,
+              vy: -40 - Math.random() * 70,
+              r: 2 + Math.random() * 3,
+              life: 0.45 + Math.random() * 0.25,
+              maxLife: 0.7,
+              color: color || '#FFFFFF'
+            });
+          }
+        }
+
+        function updateHUD() {
+          $('ski-score').textContent = String(Math.floor(score));
+          $('ski-dist').textContent = Math.floor(distance) + 'm';
+          $('ski-combo').textContent = '×' + combo;
+          $('ski-zone-label').textContent = 'Zone: ' + getZoneInfo(distance).name;
+        }
+
+        function endRun() {
+          running = false;
+          gameOver = true;
+          cancelAnimationFrame(rafId);
+          AudioEngine.sfxCrash();
+          addSnowParticles(skier.x, skier.y, 18, '#FFFFFF');
+          draw();
+
+          const finalScore = Math.floor(score);
+          const finalDist = Math.floor(distance);
+          const isNewBest = finalScore > bestScore;
+          if (isNewBest) bestScore = finalScore;
+          $('ski-best').textContent = String(bestScore);
+
+          if (finalScore > 0) {
+            StorageEngine.put({
+              id: 'ski_' + Date.now(),
+              type: 'ski_run',
+              score: finalScore,
+              distance: finalDist,
+              gates: gatesCleared,
+              maxCombo: maxCombo
+            });
+            SettingsApp.refreshStats();
+          }
+
+          $('ski-ov-title').textContent = isNewBest ? 'New Best Run!' : 'Wipeout!';
+          $('ski-ov-desc').textContent = isNewBest
+            ? 'You carved a fresh personal record on ' + getZoneInfo(distance).name + '!'
+            : 'Watch out for those pines on ' + getZoneInfo(distance).name + '.';
+          $('ski-ov-score').textContent = String(finalScore);
+          $('ski-ov-dist').textContent = finalDist + 'm';
+          $('ski-ov-gates').textContent = String(gatesCleared);
+          $('ski-ov-combo').textContent = '×' + maxCombo;
+          $('ski-ov-stats').classList.remove('hidden');
+          $('btn-ski-start-tilt').textContent = 'Ski Again (Tilt)';
+          $('btn-ski-start-touch').textContent = 'Ski Again (Touch)';
+          $('ski-overlay').classList.remove('hidden');
+        }
+
+        function step(dt) {
+          const sensMap = { gentle: 18, balanced: 26, snappy: 36 };
+          const sens = sensMap[settings.skiSensitivity] || 26;
+
+          // Steering input
+          let targetInput = 0;
+          if (keys.left) targetInput -= 1;
+          if (keys.right) targetInput += 1;
+
+          if (ctrlMode === 'tilt' && gyroListening) {
+            const delta = rawGamma - zeroGamma;
+            const dead = Math.abs(delta) < 2.5 ? 0 : delta;
+            smoothTilt = smoothTilt * 0.72 + Math.max(-1, Math.min(1, dead / sens)) * 0.28;
+            targetInput = Math.max(-1, Math.min(1, targetInput + smoothTilt));
+          } else if (touchActive) {
+            targetInput = touchSteer;
+          }
+
+          // Check ice patch under skier
+          let onIce = false;
+          for (const obj of objects) {
+            if (obj.kind === 'ice' && skier.air <= 0) {
+              const dx = (skier.x - obj.x) / obj.rx;
+              const dy = (skier.y - obj.y) / obj.ry;
+              if (dx * dx + dy * dy < 1) { onIce = true; break; }
+            }
+          }
+
+          const grip = onIce ? 3.5 : 10.5;
+          const desiredVx = targetInput * 320;
+          skier.vx += (desiredVx - skier.vx) * Math.min(1, grip * dt);
+          skier.x += skier.vx * dt;
+          skier.x = Math.max(18, Math.min(w - 18, skier.x));
+          skier.angle = Math.max(-0.55, Math.min(0.55, skier.vx / 420));
+
+          const zone = getZoneInfo(distance);
+          const tuckMult = (ctrlMode === 'tilt' && tucking) ? 1.35 : 1.0;
+          const curSpeed = (230 + Math.min(260, distance * 0.14)) * zone.mult * tuckMult * (onIce ? 1.15 : 1.0);
+          speed = curSpeed;
+          const dy = curSpeed * dt;
+          distance += dy / 14;
+          score += (dy / 10) * combo * (tuckMult > 1 ? 2 : 1);
+
+          // Airborne jump arc
+          if (skier.air > 0 || skier.airVel > 0) {
+            skier.air += skier.airVel * dt;
+            skier.airVel -= 62 * dt;
+            if (skier.air <= 0) {
+              skier.air = 0;
+              skier.airVel = 0;
+              addSnowParticles(skier.x, skier.y + 8, 8, '#FFFFFF');
+            }
+          }
+
+          // Ski tracks
+          if (skier.air <= 0) {
+            const perpX = Math.cos(skier.angle) * 5;
+            tracks.push({ x1: skier.x - perpX, y1: skier.y + 6, x2: skier.x + perpX, y2: skier.y + 6, alpha: 0.5 });
+            if (Math.abs(skier.vx) > 135 && Math.random() < 0.45) {
+              addSnowParticles(skier.x, skier.y + 8, 1, '#FFFFFF');
+            }
+          }
+          for (let i = tracks.length - 1; i >= 0; i--) {
+            tracks[i].y1 -= dy;
+            tracks[i].y2 -= dy;
+            tracks[i].alpha -= dt * 0.38;
+            if (tracks[i].y1 < -20 || tracks[i].alpha <= 0) tracks.splice(i, 1);
+          }
+
+          // Particles
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt - dy * 0.4;
+            p.life -= dt;
+            if (p.life <= 0) particles.splice(i, 1);
+          }
+
+          // Spawn
+          spawnTimer -= dt;
+          if (spawnTimer <= 0) spawnRow(distance);
+          gateTimer -= dt;
+          if (gateTimer <= 0) spawnGate();
+
+          // Update & collide objects
+          for (let i = objects.length - 1; i >= 0; i--) {
+            const o = objects[i];
+            o.y -= dy;
+            if (o.y < -60) {
+              if (o.kind === 'gate' && !o.cleared && combo > 1) {
+                combo = 1;
+              }
+              objects.splice(i, 1);
+              continue;
+            }
+
+            if (o.kind === 'gate' && !o.cleared && o.y <= skier.y) {
+              o.cleared = true;
+              if (Math.abs(skier.x - o.x) <= o.width * 0.5) {
+                gatesCleared++;
+                combo = Math.min(10, combo + 1);
+                maxCombo = Math.max(maxCombo, combo);
+                score += 150 * combo;
+                AudioEngine.sfxGate(combo);
+                addSnowParticles(skier.x, skier.y, 10, o.color);
+              } else {
+                combo = 1;
+              }
+            } else if (o.kind === 'ramp' && skier.air <= 0) {
+              if (Math.hypot(skier.x - o.x, skier.y - o.y) < o.r + 8) {
+                skier.airVel = 24;
+                skier.air = 1;
+                score += 200;
+                AudioEngine.sfxJump();
+                objects.splice(i, 1);
+              }
+            } else if (o.kind === 'star') {
+              if (Math.hypot(skier.x - o.x, skier.y - o.y) < o.r + 14) {
+                score += 100 * combo;
+                AudioEngine.sfxStar();
+                addSnowParticles(o.x, o.y, 10, '#FBBF24');
+                objects.splice(i, 1);
+              }
+            } else if ((o.kind === 'tree' || o.kind === 'rock') && skier.air <= 2) {
+              if (Math.hypot(skier.x - o.x, skier.y - o.y) < o.r + 7) {
+                endRun();
+                return;
+              }
+            }
+          }
+
+          updateHUD();
+        }
+
+        function draw() {
+          const isDark = document.documentElement.getAttribute('data-resolved-mode') === 'dark';
+          // Slope background
+          const grad = ctx.createLinearGradient(0, 0, 0, h);
+          if (isDark) {
+            grad.addColorStop(0, '#0B132B');
+            grad.addColorStop(1, '#162447');
+          } else {
+            grad.addColorStop(0, '#F0F7FF');
+            grad.addColorStop(1, '#DCEBFA');
+          }
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          // Ski tracks
+          ctx.lineWidth = 2.5;
+          for (let i = 1; i < tracks.length; i++) {
+            const a = tracks[i - 1];
+            const b = tracks[i];
+            if (Math.abs(a.y1 - b.y1) > 40) continue;
+            ctx.strokeStyle = isDark
+              ? `rgba(125, 211, 252, ${b.alpha * 0.45})`
+              : `rgba(100, 149, 200, ${b.alpha * 0.55})`;
+            ctx.beginPath();
+            ctx.moveTo(a.x1, a.y1); ctx.lineTo(b.x1, b.y1);
+            ctx.moveTo(a.x2, a.y2); ctx.lineTo(b.x2, b.y2);
+            ctx.stroke();
+          }
+
+          // Ice & ramps first
+          for (const o of objects) {
+            if (o.kind === 'ice') {
+              ctx.fillStyle = isDark ? 'rgba(56, 189, 248, 0.25)' : 'rgba(125, 211, 252, 0.55)';
+              ctx.beginPath();
+              ctx.ellipse(o.x, o.y, o.rx, o.ry, 0, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (o.kind === 'ramp') {
+              ctx.fillStyle = '#F59E0B';
+              ctx.beginPath();
+              ctx.roundRect(o.x - 18, o.y - 10, 36, 20, 6);
+              ctx.fill();
+              ctx.fillStyle = '#FFFFFF';
+              ctx.beginPath();
+              ctx.moveTo(o.x - 8, o.y - 2);
+              ctx.lineTo(o.x, o.y + 5);
+              ctx.lineTo(o.x + 8, o.y - 2);
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.lineWidth = 2.5;
+              ctx.stroke();
+            } else if (o.kind === 'gate') {
+              const lx = o.x - o.width * 0.5;
+              const rx = o.x + o.width * 0.5;
+              ctx.strokeStyle = o.cleared ? 'rgba(52, 211, 153, 0.45)' : 'rgba(255,255,255,0.28)';
+              ctx.setLineDash([5, 5]);
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(lx, o.y); ctx.lineTo(rx, o.y);
+              ctx.stroke();
+              ctx.setLineDash([]);
+              [lx, rx].forEach((fx) => {
+                ctx.fillStyle = o.color;
+                ctx.fillRect(fx - 2, o.y - 22, 4, 24);
+                ctx.beginPath();
+                ctx.moveTo(fx + 2, o.y - 22);
+                ctx.lineTo(fx + 16, o.y - 16);
+                ctx.lineTo(fx + 2, o.y - 10);
+                ctx.fill();
+              });
+            } else if (o.kind === 'star') {
+              ctx.fillStyle = '#FBBF24';
+              ctx.beginPath();
+              ctx.arc(o.x, o.y, 10, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#FEF3C7';
+              ctx.beginPath();
+              ctx.arc(o.x, o.y, 4, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (o.kind === 'rock') {
+              ctx.fillStyle = isDark ? '#475569' : '#64748B';
+              ctx.beginPath();
+              ctx.ellipse(o.x, o.y, 15, 11, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = isDark ? '#94A3B8' : '#E2E8F0';
+              ctx.beginPath();
+              ctx.ellipse(o.x - 3, o.y - 4, 8, 4, -0.2, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (o.kind === 'tree') {
+              ctx.fillStyle = isDark ? '#065F46' : '#15803D';
+              ctx.beginPath();
+              ctx.moveTo(o.x, o.y - 24);
+              ctx.lineTo(o.x - 16, o.y + 8);
+              ctx.lineTo(o.x + 16, o.y + 8);
+              ctx.closePath();
+              ctx.fill();
+              ctx.fillStyle = isDark ? '#10B981' : '#FFFFFF';
+              ctx.beginPath();
+              ctx.moveTo(o.x, o.y - 24);
+              ctx.lineTo(o.x - 7, o.y - 9);
+              ctx.lineTo(o.x + 7, o.y - 9);
+              ctx.closePath();
+              ctx.fill();
+              ctx.fillStyle = '#78350F';
+              ctx.fillRect(o.x - 3, o.y + 8, 6, 7);
+            }
+          }
+
+          // Skier shadow (when airborne)
+          if (skier.air > 0) {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+            ctx.beginPath();
+            ctx.ellipse(skier.x + skier.air * 1.4, skier.y + 8 + skier.air * 1.4, 12, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Skier
+          const scale = 1 + skier.air * 0.045;
+          ctx.save();
+          ctx.translate(skier.x, skier.y - skier.air * 2.2);
+          ctx.rotate(skier.angle);
+          ctx.scale(scale, scale);
+
+          // Skis
+          ctx.strokeStyle = isDark ? '#38BDF8' : '#1D4ED8';
+          ctx.lineWidth = 3.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-5, -12); ctx.lineTo(-5, 14);
+          ctx.moveTo(5, -12); ctx.lineTo(5, 14);
+          ctx.stroke();
+
+          // Jacket
+          ctx.fillStyle = '#F43F5E';
+          ctx.beginPath();
+          ctx.roundRect(-8, -8, 16, 16, 6);
+          ctx.fill();
+
+          // Helmet & goggles
+          ctx.fillStyle = isDark ? '#F8FAFC' : '#0F172A';
+          ctx.beginPath();
+          ctx.arc(0, -10, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#38BDF8';
+          ctx.fillRect(-4.5, -10, 9, 3.5);
+          ctx.restore();
+
+          // Particles
+          for (const p of particles) {
+            ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        function loop(ts) {
+          if (!running || paused) return;
+          const dt = Math.min(0.05, (ts - lastTs) / 1000);
+          lastTs = ts;
+          step(dt);
+          draw();
+          if (running && !paused) rafId = requestAnimationFrame(loop);
+        }
+
+        function togglePause(forcePause) {
+          if (!running) return;
+          paused = typeof forcePause === 'boolean' ? forcePause : !paused;
+          $('btn-ski-pause').textContent = paused ? 'Resume' : 'Pause';
+          if (paused) {
+            cancelAnimationFrame(rafId);
+            $('ski-ov-title').textContent = 'Paused';
+            $('ski-ov-desc').textContent = 'Take a breather on the slope.';
+            $('ski-ov-stats').classList.add('hidden');
+            $('btn-ski-start-tilt').textContent = 'Resume Run';
+            $('btn-ski-start-touch').textContent = 'Restart (Touch)';
+            $('ski-overlay').classList.remove('hidden');
+          } else {
+            $('ski-overlay').classList.add('hidden');
+            lastTs = performance.now();
+            rafId = requestAnimationFrame(loop);
+          }
+        }
+
+        function renderTopRunsSheet() {
+          const list = $('ski-runs-list');
+          const runs = StorageEngine.getByType('ski_run')
+            .sort((a, b) => (b.score || 0) - (a.score || 0))
+            .slice(0, 12);
+          if (!runs.length) {
+            list.innerHTML = '<p style="font-size:14px;color:var(--text-secondary);text-align:center;padding:16px 0;">No completed runs yet. Hit the slopes!</p>';
+            return;
+          }
+          list.innerHTML = '';
+          runs.forEach((r, idx) => {
+            const row = document.createElement('div');
+            row.className = 'saved-beat-item';
+            row.innerHTML = `<div><div style="font-weight:700;font-size:15px;" class="tabular">#${idx + 1} · ${r.score} pts</div><div style="font-size:12px;color:var(--text-secondary);" class="tabular">${r.distance}m · ${r.gates} gates · ×${r.maxCombo} combo</div></div>`;
+            list.appendChild(row);
+          });
+        }
+
+        function init() {
+          loadBest();
+          setCtrlMode(ctrlMode);
+
+          if ('ResizeObserver' in window) {
+            new ResizeObserver(() => resizeCanvas()).observe(stage);
+          }
+          window.addEventListener('resize', resizeCanvas);
+
+          $('btn-ski-start-tilt').addEventListener('click', () => {
+            if (paused) { togglePause(false); return; }
+            startWithMode('tilt');
+          });
+          $('btn-ski-start-touch').addEventListener('click', () => startWithMode('touch'));
+          $('btn-ski-zero').addEventListener('click', () => {
+            zeroGamma = rawGamma;
+            smoothTilt = 0;
+            showToast('Tilt zeroed');
+          });
+          $('btn-ski-pause').addEventListener('click', () => togglePause());
+          $('btn-ski-scores').addEventListener('click', () => {
+            renderTopRunsSheet();
+            openSheet('sheet-ski-runs');
+          });
+
+          document.querySelectorAll('#ski-mode-seg button').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const target = btn.getAttribute('data-ski-ctrl');
+              if (target === 'tilt' && !gyroListening && typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                DeviceOrientationEvent.requestPermission().then((res) => {
+                  if (res === 'granted') {
+                    attachGyroListener();
+                    zeroGamma = rawGamma;
+                    setCtrlMode('tilt');
+                  } else {
+                    showToast('Motion permission denied');
+                  }
+                }).catch(() => showToast('Motion unavailable'));
+              } else {
+                if (target === 'tilt') attachGyroListener();
+                setCtrlMode(target);
+              }
+            });
+          });
+
+          function updateTouchPointer(e) {
+            const rect = canvas.getBoundingClientRect();
+            const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+            touchSteer = Math.max(-1, Math.min(1, (relX - 0.5) * 2.2));
+          }
+          canvas.addEventListener('pointerdown', (e) => {
+            touchActive = true;
+            tucking = true;
+            updateTouchPointer(e);
+          });
+          canvas.addEventListener('pointermove', (e) => {
+            if (touchActive) updateTouchPointer(e);
+          });
+          const endTouch = () => { touchActive = false; tucking = false; };
+          canvas.addEventListener('pointerup', endTouch);
+          canvas.addEventListener('pointercancel', endTouch);
+
+          window.addEventListener('keydown', (e) => {
+            if (currentTab !== 'ski') return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+          });
+          window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+          });
+        }
+
+        return {
+          init,
+          reloadFromStorage: loadBest,
+          onShow: () => { resizeCanvas(); draw(); },
+          onLeave: () => { if (running && !paused) togglePause(true); },
+          onHide: () => { if (running && !paused) togglePause(true); }
+        };
+      })();
+
+      /* ==================== 3. LASER & MIRRORS PUZZLE ==================== */
+      const LaserApp = (function () {
+        const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // N, E, S, W
+        const SLASH_MAP = [1, 0, 3, 2];
+        const BACK_MAP = [3, 2, 1, 0];
+        const COLOR_HEX = {
+          red: '#FF3B5C',
+          cyan: '#00D2FF',
+          gold: '#FBBF24',
+          any: '#A855F7'
+        };
+
+        const LEVELS = [{"id":1,"tier":"Novice","name":"First Bounce","size":6,"mirrors":1,"splitters":0,"par":1,"emitters":[{"c":0,"r":1,"dir":1,"color":"red"}],"targets":[{"c":4,"r":5,"color":"any"}],"walls":[[2,3],[3,3]],"fixed":[],"portals":[],"solution":[{"c":4,"r":1,"type":"backslash"}]},{"id":2,"tier":"Novice","name":"Over the Wall","size":6,"mirrors":2,"splitters":0,"par":2,"emitters":[{"c":0,"r":3,"dir":1,"color":"cyan"}],"targets":[{"c":4,"r":4,"color":"any"}],"walls":[[2,2],[2,3],[2,4]],"fixed":[{"c":1,"r":3,"type":"slash"}],"portals":[],"solution":[{"c":1,"r":0,"type":"slash"},{"c":4,"r":0,"type":"backslash"}]},{"id":3,"tier":"Novice","name":"Double Zigzag","size":6,"mirrors":3,"splitters":0,"par":3,"emitters":[{"c":0,"r":0,"dir":2,"color":"red"}],"targets":[{"c":5,"r":1,"color":"any"}],"walls":[[1,1],[1,2],[2,2],[4,3],[4,4]],"fixed":[],"portals":[],"solution":[{"c":0,"r":4,"type":"backslash"},{"c":3,"r":4,"type":"slash"},{"c":3,"r":1,"type":"slash"}]},{"id":4,"tier":"Novice","name":"Twin Beams","size":6,"mirrors":1,"splitters":1,"par":2,"emitters":[{"c":0,"r":2,"dir":1,"color":"cyan"}],"targets":[{"c":5,"r":2,"color":"any"},{"c":5,"r":5,"color":"any"}],"walls":[[4,3],[4,4]],"fixed":[],"portals":[],"solution":[{"c":2,"r":2,"type":"split_backslash"},{"c":2,"r":5,"type":"backslash"}]},{"id":5,"tier":"Novice","name":"Crystal Thread","size":6,"mirrors":3,"splitters":0,"par":3,"emitters":[{"c":1,"r":5,"dir":0,"color":"gold"}],"targets":[{"c":3,"r":1,"color":"any"},{"c":2,"r":4,"color":"any"}],"walls":[[2,2],[3,2],[3,3]],"fixed":[],"portals":[],"solution":[{"c":1,"r":1,"type":"slash"},{"c":5,"r":1,"type":"backslash"},{"c":5,"r":4,"type":"slash"}]},{"id":6,"tier":"Novice","name":"Warp Gate","size":6,"mirrors":2,"splitters":0,"par":2,"emitters":[{"c":0,"r":1,"dir":1,"color":"cyan"}],"targets":[{"c":5,"r":4,"color":"any"}],"walls":[[3,0],[3,1],[3,2],[3,3],[3,4],[3,5]],"fixed":[],"portals":[{"c":2,"r":4,"pairId":0},{"c":4,"r":1,"pairId":0}],"solution":[{"c":2,"r":1,"type":"backslash"},{"c":4,"r":4,"type":"backslash"}]},{"id":7,"tier":"Clever","name":"Prism Fork","size":7,"mirrors":2,"splitters":1,"par":3,"emitters":[{"c":0,"r":3,"dir":1,"color":"gold"}],"targets":[{"c":6,"r":3,"color":"any"},{"c":5,"r":5,"color":"any"}],"walls":[[1,1],[2,5],[4,2],[4,4]],"fixed":[],"portals":[],"solution":[{"c":3,"r":3,"type":"split_slash"},{"c":3,"r":1,"type":"slash"},{"c":5,"r":1,"type":"backslash"}]},{"id":8,"tier":"Clever","name":"Crossed Signals","size":7,"mirrors":3,"splitters":0,"par":3,"emitters":[{"c":0,"r":1,"dir":1,"color":"red"},{"c":1,"r":6,"dir":0,"color":"cyan"}],"targets":[{"c":4,"r":5,"color":"red"},{"c":5,"r":2,"color":"cyan"}],"walls":[[2,2],[3,3],[5,0],[2,5]],"fixed":[],"portals":[],"solution":[{"c":4,"r":1,"type":"backslash"},{"c":1,"r":4,"type":"slash"},{"c":5,"r":4,"type":"slash"}]},{"id":9,"tier":"Clever","name":"Portal Relay","size":7,"mirrors":3,"splitters":0,"par":3,"emitters":[{"c":0,"r":5,"dir":1,"color":"cyan"}],"targets":[{"c":3,"r":6,"color":"any"}],"walls":[[4,0],[4,1],[4,3],[4,4],[4,5],[4,6]],"fixed":[],"portals":[{"c":2,"r":1,"pairId":0},{"c":5,"r":5,"pairId":0}],"solution":[{"c":2,"r":5,"type":"slash"},{"c":5,"r":2,"type":"backslash"},{"c":3,"r":2,"type":"slash"}]},{"id":10,"tier":"Clever","name":"Triple Crown","size":7,"mirrors":1,"splitters":2,"par":3,"emitters":[{"c":3,"r":6,"dir":0,"color":"gold"}],"targets":[{"c":3,"r":0,"color":"any"},{"c":0,"r":3,"color":"any"},{"c":5,"r":1,"color":"any"}],"walls":[[2,2],[4,2],[2,4],[4,4]],"fixed":[],"portals":[],"solution":[{"c":3,"r":3,"type":"split_backslash"},{"c":1,"r":3,"type":"split_backslash"},{"c":1,"r":1,"type":"slash"}]},{"id":11,"tier":"Clever","name":"Mirror Box","size":7,"mirrors":4,"splitters":0,"par":4,"emitters":[{"c":0,"r":0,"dir":1,"color":"red"}],"targets":[{"c":4,"r":2,"color":"any"}],"walls":[[2,1],[3,1],[2,3],[3,3],[3,4]],"fixed":[],"portals":[],"solution":[{"c":5,"r":0,"type":"backslash"},{"c":5,"r":5,"type":"slash"},{"c":1,"r":5,"type":"backslash"},{"c":1,"r":2,"type":"slash"}]},{"id":12,"tier":"Clever","name":"Dual Spectrum","size":7,"mirrors":2,"splitters":1,"par":3,"emitters":[{"c":0,"r":2,"dir":1,"color":"red"},{"c":6,"r":5,"dir":3,"color":"cyan"}],"targets":[{"c":4,"r":6,"color":"red"},{"c":0,"r":5,"color":"cyan"},{"c":6,"r":0,"color":"cyan"}],"walls":[[1,3],[3,3],[5,3]],"fixed":[],"portals":[],"solution":[{"c":4,"r":2,"type":"backslash"},{"c":2,"r":5,"type":"split_backslash"},{"c":2,"r":0,"type":"slash"}]},{"id":13,"tier":"Master","name":"Quadrant Split","size":8,"mirrors":2,"splitters":2,"par":4,"emitters":[{"c":0,"r":4,"dir":1,"color":"gold"}],"targets":[{"c":7,"r":4,"color":"any"},{"c":4,"r":0,"color":"any"},{"c":6,"r":6,"color":"any"}],"walls":[[2,3],[3,3],[5,2],[5,5],[2,5]],"fixed":[],"portals":[],"solution":[{"c":4,"r":4,"type":"split_slash"},{"c":4,"r":2,"type":"split_backslash"},{"c":1,"r":2,"type":"slash"},{"c":1,"r":6,"type":"backslash"}]},{"id":14,"tier":"Master","name":"Twin Portals","size":8,"mirrors":3,"splitters":0,"par":3,"emitters":[{"c":0,"r":1,"dir":1,"color":"cyan"}],"targets":[{"c":1,"r":2,"color":"any"}],"walls":[[3,0],[3,1],[3,2],[3,3],[4,2],[4,6],[6,3],[6,4]],"fixed":[],"portals":[{"c":2,"r":6,"pairId":0},{"c":5,"r":1,"pairId":0},{"c":3,"r":4,"pairId":1},{"c":7,"r":5,"pairId":1}],"solution":[{"c":2,"r":1,"type":"backslash"},{"c":5,"r":4,"type":"slash"},{"c":1,"r":5,"type":"backslash"}]},{"id":15,"tier":"Master","name":"Chromatic Maze","size":8,"mirrors":4,"splitters":0,"par":4,"emitters":[{"c":0,"r":6,"dir":1,"color":"red"},{"c":7,"r":0,"dir":2,"color":"gold"}],"targets":[{"c":0,"r":1,"color":"red"},{"c":2,"r":2,"color":"gold"}],"walls":[[1,3],[4,2],[4,4],[5,3],[6,6]],"fixed":[],"portals":[],"solution":[{"c":3,"r":6,"type":"slash"},{"c":3,"r":1,"type":"backslash"},{"c":7,"r":5,"type":"slash"},{"c":2,"r":5,"type":"backslash"}]},{"id":16,"tier":"Master","name":"Quantum Cascade","size":8,"mirrors":2,"splitters":2,"par":4,"emitters":[{"c":1,"r":0,"dir":2,"color":"cyan"}],"targets":[{"c":6,"r":6,"color":"any"},{"c":7,"r":3,"color":"any"},{"c":2,"r":1,"color":"any"}],"walls":[[3,2],[3,4],[4,5],[6,1],[0,5]],"fixed":[],"portals":[],"solution":[{"c":1,"r":3,"type":"split_backslash"},{"c":1,"r":6,"type":"backslash"},{"c":5,"r":3,"type":"split_slash"},{"c":5,"r":1,"type":"backslash"}]},{"id":17,"tier":"Master","name":"Warp Prism","size":8,"mirrors":2,"splitters":1,"par":3,"emitters":[{"c":0,"r":2,"dir":1,"color":"red"}],"targets":[{"c":5,"r":7,"color":"any"},{"c":0,"r":6,"color":"any"}],"walls":[[4,0],[4,1],[4,3],[4,4],[1,4],[6,6]],"fixed":[],"portals":[{"c":6,"r":2,"pairId":0},{"c":2,"r":5,"pairId":0}],"solution":[{"c":3,"r":2,"type":"split_backslash"},{"c":3,"r":6,"type":"slash"},{"c":5,"r":5,"type":"backslash"}]},{"id":18,"tier":"Master","name":"Grand Finale","size":8,"mirrors":2,"splitters":2,"par":4,"emitters":[{"c":0,"r":5,"dir":1,"color":"gold"}],"targets":[{"c":1,"r":0,"color":"any"},{"c":2,"r":0,"color":"any"},{"c":7,"r":3,"color":"any"}],"walls":[[3,1],[3,3],[5,0],[7,4],[0,2]],"fixed":[{"c":5,"r":3,"type":"backslash"}],"portals":[{"c":6,"r":1,"pairId":0},{"c":1,"r":2,"pairId":0}],"solution":[{"c":2,"r":5,"type":"split_slash"},{"c":6,"r":5,"type":"slash"},{"c":2,"r":2,"type":"split_slash"},{"c":5,"r":2,"type":"backslash"}]}];
+
+        const canvas = $('laser-canvas');
+        const ctx = canvas.getContext('2d');
+        const stage = $('laser-stage');
+
+        let boardSizePx = 340;
+        let cellPx = 50;
+        let padPx = 12;
+        let dpr = 1;
+
+        let currentLevelIdx = 0;
+        let endlessMode = false;
+        let endlessCount = 1;
+        let activeLevel = LEVELS[0];
+
+        let playerPieces = new Map(); // "c,r" -> { c, r, type }
+        let selectedTray = 'mirror';  // 'mirror' | 'splitter'
+        let selectedCellKey = null;
+        let draggingKey = null;
+        let dragMoved = false;
+        let dragPreviewCell = null;
+        let hintCell = null;
+        let moves = 0;
+        let solved = false;
+        let animRaf = null;
+        let pulsePhase = 0;
+        let lastSegments = [];
+        let litTargets = new Set();
+        let sparks = [];
+
+        function keyOf(c, r) { return c + ',' + r; }
+
+        function isStaticOccupied(level, c, r) {
+          for (const w of level.walls) if (w[0] === c && w[1] === r) return true;
+          for (const e of level.emitters) if (e.c === c && e.r === r) return true;
+          for (const t of level.targets) if (t.c === c && t.r === r) return true;
+          for (const f of level.fixed) if (f.c === c && f.r === r) return true;
+          for (const p of level.portals) if (p.c === c && p.r === r) return true;
+          return false;
+        }
+
+        function countUsed() {
+          let m = 0, s = 0;
+          playerPieces.forEach((p) => {
+            if (p.type === 'slash' || p.type === 'backslash') m++;
+            else s++;
+          });
+          return { mirrors: m, splitters: s };
+        }
+
+        function traceBeams(level) {
+          const size = level.size;
+          const walls = new Set(level.walls.map((w) => keyOf(w[0], w[1])));
+          const pieces = new Map();
+          level.fixed.forEach((f) => pieces.set(keyOf(f.c, f.r), f.type));
+          playerPieces.forEach((p, k) => pieces.set(k, p.type));
+
+          const portalMap = new Map();
+          const pairs = {};
+          level.portals.forEach((p) => {
+            pairs[p.pairId] = pairs[p.pairId] || [];
+            pairs[p.pairId].push(p);
+          });
+          Object.values(pairs).forEach((pts) => {
+            if (pts.length === 2) {
+              portalMap.set(keyOf(pts[0].c, pts[0].r), pts[1]);
+              portalMap.set(keyOf(pts[1].c, pts[1].r), pts[0]);
+            }
+          });
+
+          const targetMap = new Map();
+          level.targets.forEach((t) => targetMap.set(keyOf(t.c, t.r), t.color));
+
+          const lit = new Set();
+          const visited = new Set();
+          const segments = [];
+          const queue = level.emitters.map((e) => ({ c: e.c, r: e.r, d: e.dir, color: e.color, isStart: true }));
+
+          while (queue.length) {
+            let { c, r, d, color, isStart } = queue.shift();
+            let segStart = { c, r };
+            while (true) {
+              if (!isStart) {
+                if (c < 0 || c >= size || r < 0 || r >= size) {
+                  // Exit edge of board
+                  segments.push({ x1: segStart.c, y1: segStart.r, x2: c - DIRS[d][0] * 0.5, y2: r - DIRS[d][1] * 0.5, color });
+                  break;
+                }
+                const st = c + ',' + r + ',' + d + ',' + color;
+                if (visited.has(st)) {
+                  segments.push({ x1: segStart.c, y1: segStart.r, x2: c, y2: r, color });
+                  break;
+                }
+                visited.add(st);
+
+                const ck = keyOf(c, r);
+                if (walls.has(ck)) {
+                  segments.push({ x1: segStart.c, y1: segStart.r, x2: c - DIRS[d][0] * 0.45, y2: r - DIRS[d][1] * 0.45, color });
+                  break;
+                }
+
+                if (targetMap.has(ck)) {
+                  const req = targetMap.get(ck);
+                  if (req === 'any' || req === color) lit.add(ck);
+                }
+
+                if (portalMap.has(ck)) {
+                  segments.push({ x1: segStart.c, y1: segStart.r, x2: c, y2: r, color });
+                  const dest = portalMap.get(ck);
+                  queue.push({ c: dest.c + DIRS[d][0], r: dest.r + DIRS[d][1], d, color, isStart: false, portalOrigin: { c: dest.c, r: dest.r } });
+                  break;
+                }
+
+                const ptype = pieces.get(ck);
+                if (ptype === 'slash' || ptype === 'backslash') {
+                  segments.push({ x1: segStart.c, y1: segStart.r, x2: c, y2: r, color });
+                  segStart = { c, r };
+                  d = ptype === 'slash' ? SLASH_MAP[d] : BACK_MAP[d];
+                } else if (ptype === 'split_slash' || ptype === 'split_backslash') {
+                  segments.push({ x1: segStart.c, y1: segStart.r, x2: c, y2: r, color });
+                  segStart = { c, r };
+                  const rd = ptype === 'split_slash' ? SLASH_MAP[d] : BACK_MAP[d];
+                  queue.push({ c: c + DIRS[rd][0], r: r + DIRS[rd][1], d: rd, color, isStart: false, portalOrigin: { c, r } });
+                }
+              } else {
+                segStart = { c, r };
+              }
+              isStart = false;
+              c += DIRS[d][0];
+              r += DIRS[d][1];
+            }
+          }
+
+          // Adjust segments that spawned out of portal/splitter origin
+          return { segments, lit };
+        }
+
+        // Clean segment helper so portal/splitter sub-rays draw cleanly from their origin center
+        function traceBeamsClean(level) {
+          const size = level.size;
+          const walls = new Set(level.walls.map((w) => keyOf(w[0], w[1])));
+          const pieces = new Map();
+          level.fixed.forEach((f) => pieces.set(keyOf(f.c, f.r), f.type));
+          playerPieces.forEach((p, k) => pieces.set(k, p.type));
+
+          const portalMap = new Map();
+          const pairs = {};
+          level.portals.forEach((p) => {
+            pairs[p.pairId] = pairs[p.pairId] || [];
+            pairs[p.pairId].push(p);
+          });
+          Object.values(pairs).forEach((pts) => {
+            if (pts.length === 2) {
+              portalMap.set(keyOf(pts[0].c, pts[0].r), pts[1]);
+              portalMap.set(keyOf(pts[1].c, pts[1].r), pts[0]);
+            }
+          });
+
+          const targetMap = new Map();
+          level.targets.forEach((t) => targetMap.set(keyOf(t.c, t.r), t.color));
+
+          const lit = new Set();
+          const visited = new Set();
+          const segments = [];
+          const queue = level.emitters.map((e) => ({ c: e.c, r: e.r, d: e.dir, color: e.color }));
+
+          while (queue.length) {
+            const start = queue.shift();
+            let c = start.c;
+            let r = start.r;
+            let d = start.d;
+            const color = start.color;
+            let segFrom = { c, r };
+
+            while (true) {
+              c += DIRS[d][0];
+              r += DIRS[d][1];
+              if (c < 0 || c >= size || r < 0 || r >= size) {
+                segments.push({ x1: segFrom.c, y1: segFrom.r, x2: c - DIRS[d][0] * 0.5, y2: r - DIRS[d][1] * 0.5, color });
+                break;
+              }
+              const st = c + ',' + r + ',' + d + ',' + color;
+              if (visited.has(st)) {
+                segments.push({ x1: segFrom.c, y1: segFrom.r, x2: c, y2: r, color });
+                break;
+              }
+              visited.add(st);
+
+              const ck = keyOf(c, r);
+              if (walls.has(ck)) {
+                segments.push({ x1: segFrom.c, y1: segFrom.r, x2: c - DIRS[d][0] * 0.45, y2: r - DIRS[d][1] * 0.45, color });
+                break;
+              }
+              if (targetMap.has(ck)) {
+                const req = targetMap.get(ck);
+                if (req === 'any' || req === color) lit.add(ck);
+              }
+              if (portalMap.has(ck)) {
+                segments.push({ x1: segFrom.c, y1: segFrom.r, x2: c, y2: r, color });
+                const dest = portalMap.get(ck);
+                queue.push({ c: dest.c, r: dest.r, d, color });
+                break;
+              }
+              const ptype = pieces.get(ck);
+              if (ptype === 'slash' || ptype === 'backslash') {
+                segments.push({ x1: segFrom.c, y1: segFrom.r, x2: c, y2: r, color });
+                segFrom = { c, r };
+                d = ptype === 'slash' ? SLASH_MAP[d] : BACK_MAP[d];
+              } else if (ptype === 'split_slash' || ptype === 'split_backslash') {
+                segments.push({ x1: segFrom.c, y1: segFrom.r, x2: c, y2: r, color });
+                segFrom = { c, r };
+                const rd = ptype === 'split_slash' ? SLASH_MAP[d] : BACK_MAP[d];
+                queue.push({ c, r, d: rd, color });
+              }
+            }
+          }
+          return { segments, lit };
+        }
+
+        function generateEndlessLevel() {
+          const size = 7;
+          for (let attempt = 0; attempt < 40; attempt++) {
+            const colors = ['red', 'cyan', 'gold'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const edge = Math.floor(Math.random() * 4);
+            let ec = 0, er = 0, edir = 1;
+            if (edge === 0) { ec = 1 + Math.floor(Math.random() * 5); er = 0; edir = 2; }
+            else if (edge === 1) { ec = size - 1; er = 1 + Math.floor(Math.random() * 5); edir = 3; }
+            else if (edge === 2) { ec = 1 + Math.floor(Math.random() * 5); er = size - 1; edir = 0; }
+            else { ec = 0; er = 1 + Math.floor(Math.random() * 5); edir = 1; }
+
+            let c = ec, r = er, d = edir;
+            const sol = [];
+            const pathCells = new Set([keyOf(ec, er)]);
+            const turns = 3 + Math.floor(Math.random() * 2);
+            let ok = true;
+            for (let t = 0; t < turns; t++) {
+              const stepDist = 2 + Math.floor(Math.random() * 3);
+              let nc = c + DIRS[d][0] * stepDist;
+              let nr = r + DIRS[d][1] * stepDist;
+              if (nc < 0 || nc >= size || nr < 0 || nr >= size || pathCells.has(keyOf(nc, nr))) {
+                ok = false; break;
+              }
+              for (let s = 1; s <= stepDist; s++) pathCells.add(keyOf(c + DIRS[d][0] * s, r + DIRS[d][1] * s));
+              const type = Math.random() < 0.5 ? 'slash' : 'backslash';
+              sol.push({ c: nc, r: nr, type });
+              c = nc; r = nr;
+              d = type === 'slash' ? SLASH_MAP[d] : BACK_MAP[d];
+            }
+            if (!ok) continue;
+            const tc = c + DIRS[d][0] * 2;
+            const tr = r + DIRS[d][1] * 2;
+            if (tc < 0 || tc >= size || tr < 0 || tr >= size || pathCells.has(keyOf(tc, tr))) continue;
+            pathCells.add(keyOf(c + DIRS[d][0], r + DIRS[d][1]));
+            pathCells.add(keyOf(tc, tr));
+
+            const walls = [];
+            for (let k = 0; k < 5; k++) {
+              const wc = Math.floor(Math.random() * size);
+              const wr = Math.floor(Math.random() * size);
+              if (!pathCells.has(keyOf(wc, wr))) walls.push([wc, wr]);
+            }
+            return {
+              id: 1000 + endlessCount,
+              tier: 'Endless',
+              name: 'Endless #' + endlessCount,
+              size,
+              mirrors: sol.length,
+              splitters: 0,
+              par: sol.length,
+              emitters: [{ c: ec, r: er, dir: edir, color }],
+              targets: [{ c: tc, r: tr, color: 'any' }],
+              walls,
+              fixed: [],
+              portals: [],
+              solution: sol
+            };
+          }
+          return LEVELS[Math.floor(Math.random() * LEVELS.length)];
+        }
+
+        function loadLevel(idx, isEndless) {
+          endlessMode = !!isEndless;
+          if (endlessMode) {
+            activeLevel = generateEndlessLevel();
+          } else {
+            currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+            activeLevel = LEVELS[currentLevelIdx];
+          }
+          playerPieces.clear();
+          selectedCellKey = null;
+          hintCell = null;
+          moves = 0;
+          solved = false;
+          sparks = [];
+          selectedTray = activeLevel.mirrors > 0 ? 'mirror' : 'splitter';
+          $('laser-overlay').classList.add('hidden');
+          recomputeAndUpdateUI(true);
+        }
+
+        function recomputeAndUpdateUI(skipWinCheck) {
+          const res = traceBeamsClean(activeLevel);
+          lastSegments = res.segments;
+          litTargets = res.lit;
+
+          const used = countUsed();
+          const remMirrors = activeLevel.mirrors - used.mirrors;
+          const remSplitters = activeLevel.splitters - used.splitters;
+
+          $('laser-tier-lbl').textContent = activeLevel.tier;
+          $('laser-lvl-title').textContent = endlessMode ? activeLevel.name : `${activeLevel.id}. ${activeLevel.name}`;
+          $('laser-targets-lbl').textContent = `${litTargets.size}/${activeLevel.targets.length}`;
+          $('laser-moves-lbl').textContent = String(moves);
+
+          $('tray-mirror-cnt').textContent = String(remMirrors);
+          $('tray-splitter-cnt').textContent = String(remSplitters);
+          $('tray-mirror').disabled = remMirrors <= 0;
+          $('tray-splitter').disabled = remSplitters <= 0;
+          $('tray-mirror').classList.toggle('selected', selectedTray === 'mirror');
+          $('tray-splitter').classList.toggle('selected', selectedTray === 'splitter');
+          $('btn-laser-remove').classList.toggle('hidden', !selectedCellKey);
+
+          if (!skipWinCheck && !solved && litTargets.size === activeLevel.targets.length) {
+            solved = true;
+            AudioEngine.sfxWin();
+            activeLevel.targets.forEach((t) => {
+              const px = padPx + (t.c + 0.5) * cellPx;
+              const py = padPx + (t.r + 0.5) * cellPx;
+              for (let i = 0; i < 14; i++) {
+                const ang = (Math.PI * 2 * i) / 14;
+                const spd = 40 + Math.random() * 80;
+                sparks.push({ x: px, y: py, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 0.7, maxLife: 0.7, color: '#FBBF24' });
+              }
+            });
+
+            const stars = moves <= activeLevel.par ? 3 : (moves <= activeLevel.par + 2 ? 2 : 1);
+            if (!endlessMode) {
+              const recId = 'laser_lvl_' + activeLevel.id;
+              const prev = StorageEngine.get(recId);
+              const bestStars = prev ? Math.max(prev.stars || 0, stars) : stars;
+              const bestMoves = prev && prev.bestMoves ? Math.min(prev.bestMoves, moves) : moves;
+              StorageEngine.put({
+                id: recId,
+                type: 'laser_progress',
+                levelId: activeLevel.id,
+                stars: bestStars,
+                bestMoves
+              });
+            } else {
+              endlessCount++;
+              StorageEngine.put({ id: 'laser_endless', type: 'laser_meta', count: endlessCount });
+            }
+            SettingsApp.refreshStats();
+
+            setTimeout(() => {
+              if (!solved) return;
+              $('laser-ov-title').textContent = endlessMode ? 'Sector Cleared!' : 'Targets Locked!';
+              $('laser-ov-desc').textContent = `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} Solved in ${moves} moves (Par ${activeLevel.par})`;
+              $('btn-laser-next').textContent = endlessMode ? 'Next Endless' : (currentLevelIdx < LEVELS.length - 1 ? 'Next Level' : 'Play Endless');
+              $('laser-overlay').classList.remove('hidden');
+            }, 420);
+          }
+        }
+
+        function resizeCanvas() {
+          const rect = stage.getBoundingClientRect();
+          if (rect.width < 20) return;
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          boardSizePx = Math.min(rect.width, rect.height || rect.width);
+          canvas.width = Math.round(rect.width * dpr);
+          canvas.height = Math.round((rect.height || rect.width) * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          padPx = 14;
+          cellPx = (boardSizePx - padPx * 2) / activeLevel.size;
+        }
+
+        function cellFromClient(clientX, clientY) {
+          const rect = canvas.getBoundingClientRect();
+          const ox = (rect.width - boardSizePx) * 0.5;
+          const oy = (rect.height - boardSizePx) * 0.5;
+          const x = clientX - rect.left - ox - padPx;
+          const y = clientY - rect.top - oy - padPx;
+          const c = Math.floor(x / cellPx);
+          const r = Math.floor(y / cellPx);
+          if (c < 0 || c >= activeLevel.size || r < 0 || r >= activeLevel.size) return null;
+          return { c, r };
+        }
+
+        function drawPieceShape(cx, cy, size, type, isFixed, isSelected) {
+          const r = size * 0.34;
+          ctx.save();
+          ctx.translate(cx, cy);
+          const isSlash = type === 'slash' || type === 'split_slash';
+          const isSplit = type === 'split_slash' || type === 'split_backslash';
+          const x1 = isSlash ? -r : -r;
+          const y1 = isSlash ? r : -r;
+          const x2 = isSlash ? r : r;
+          const y2 = isSlash ? -r : r;
+
+          if (isSelected) {
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+            ctx.lineWidth = 10;
+            ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          }
+
+          ctx.strokeStyle = isFixed ? '#94A3B8' : (isSplit ? '#38BDF8' : '#F8FAFC');
+          ctx.lineWidth = isSplit ? 5 : 6;
+          ctx.lineCap = 'round';
+          if (isSplit) ctx.setLineDash([5, 5]);
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+          ctx.setLineDash([]);
+
+          if (isSplit) {
+            ctx.fillStyle = '#E0F2FE';
+            ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        function draw() {
+          const rect = canvas.getBoundingClientRect();
+          const cw = rect.width || boardSizePx;
+          const ch = rect.height || boardSizePx;
+          const ox = (cw - boardSizePx) * 0.5;
+          const oy = (ch - boardSizePx) * 0.5;
+          const isDark = document.documentElement.getAttribute('data-resolved-mode') === 'dark';
+
+          ctx.fillStyle = isDark ? '#0B1120' : '#0F172A';
+          ctx.fillRect(0, 0, cw, ch);
+
+          ctx.save();
+          ctx.translate(ox, oy);
+          cellPx = (boardSizePx - padPx * 2) / activeLevel.size;
+
+          // Grid cells
+          for (let r = 0; r < activeLevel.size; r++) {
+            for (let c = 0; c < activeLevel.size; c++) {
+              const x = padPx + c * cellPx;
+              const y = padPx + r * cellPx;
+              ctx.fillStyle = (c + r) % 2 === 0 ? 'rgba(30, 41, 59, 0.72)' : 'rgba(24, 33, 49, 0.72)';
+              ctx.beginPath();
+              ctx.roundRect(x + 2, y + 2, cellPx - 4, cellPx - 4, 8);
+              ctx.fill();
+            }
+          }
+
+          // Hint highlight
+          if (hintCell) {
+            const hx = padPx + hintCell.c * cellPx;
+            const hy = padPx + hintCell.r * cellPx;
+            ctx.strokeStyle = '#FBBF24';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.roundRect(hx + 3, hy + 3, cellPx - 6, cellPx - 6, 8);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.globalAlpha = 0.45;
+            drawPieceShape(hx + cellPx * 0.5, hy + cellPx * 0.5, cellPx, hintCell.type, false, false);
+            ctx.globalAlpha = 1;
+          }
+
+          // Walls
+          activeLevel.walls.forEach(([c, r]) => {
+            const x = padPx + c * cellPx + 3;
+            const y = padPx + r * cellPx + 3;
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.roundRect(x, y, cellPx - 6, cellPx - 6, 8);
+            ctx.fill();
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          });
+
+          // Portals
+          const portalColors = ['#A855F7', '#10B981'];
+          activeLevel.portals.forEach((p) => {
+            const cx = padPx + (p.c + 0.5) * cellPx;
+            const cy = padPx + (p.r + 0.5) * cellPx;
+            const col = portalColors[p.pairId % portalColors.length];
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(cx, cy, cellPx * 0.28 + Math.sin(pulsePhase * 3) * 1.5, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = col;
+            ctx.globalAlpha = 0.25;
+            ctx.beginPath(); ctx.arc(cx, cy, cellPx * 0.26, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 1;
+          });
+
+          // Laser beams (glow + core + photon pulse)
+          lastSegments.forEach((seg) => {
+            const x1 = padPx + (seg.x1 + 0.5) * cellPx;
+            const y1 = padPx + (seg.y1 + 0.5) * cellPx;
+            const x2 = padPx + (seg.x2 + 0.5) * cellPx;
+            const y2 = padPx + (seg.y2 + 0.5) * cellPx;
+            const hex = COLOR_HEX[seg.color] || '#38BDF8';
+
+            ctx.strokeStyle = hex;
+            ctx.globalAlpha = 0.26;
+            ctx.lineWidth = 10;
+            ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+            ctx.globalAlpha = 0.95;
+            ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.globalAlpha = 0.7;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+            ctx.globalAlpha = 1;
+
+            // Photon pulse dot
+            const t = (pulsePhase * 0.65) % 1;
+            const px = x1 + (x2 - x1) * t;
+            const py = y1 + (y2 - y1) * t;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath(); ctx.arc(px, py, 2.5, 0, Math.PI * 2); ctx.fill();
+          });
+
+          // Emitters
+          activeLevel.emitters.forEach((e) => {
+            const cx = padPx + (e.c + 0.5) * cellPx;
+            const cy = padPx + (e.r + 0.5) * cellPx;
+            const hex = COLOR_HEX[e.color] || '#FF3B5C';
+            ctx.fillStyle = '#1E293B';
+            ctx.strokeStyle = hex;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(cx, cy, cellPx * 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = hex;
+            ctx.beginPath();
+            ctx.arc(cx + DIRS[e.dir][0] * cellPx * 0.16, cy + DIRS[e.dir][1] * cellPx * 0.16, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // Targets
+          activeLevel.targets.forEach((t) => {
+            const cx = padPx + (t.c + 0.5) * cellPx;
+            const cy = padPx + (t.r + 0.5) * cellPx;
+            const isLit = litTargets.has(keyOf(t.c, t.r));
+            const hex = t.color === 'any' ? '#E2E8F0' : (COLOR_HEX[t.color] || '#38BDF8');
+
+            if (isLit) {
+              ctx.fillStyle = t.color === 'any' ? '#34D399' : hex;
+              ctx.globalAlpha = 0.28 + Math.sin(pulsePhase * 4) * 0.08;
+              ctx.beginPath(); ctx.arc(cx, cy, cellPx * 0.38, 0, Math.PI * 2); ctx.fill();
+              ctx.globalAlpha = 1;
+            }
+            ctx.strokeStyle = isLit ? (t.color === 'any' ? '#34D399' : hex) : hex;
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(cx, cy, cellPx * 0.24, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = isLit ? '#FFFFFF' : 'rgba(255,255,255,0.18)';
+            ctx.beginPath(); ctx.arc(cx, cy, cellPx * 0.12, 0, Math.PI * 2); ctx.fill();
+          });
+
+          // Fixed pieces
+          activeLevel.fixed.forEach((f) => {
+            drawPieceShape(padPx + (f.c + 0.5) * cellPx, padPx + (f.r + 0.5) * cellPx, cellPx, f.type, true, false);
+          });
+
+          // Player pieces
+          playerPieces.forEach((p, k) => {
+            drawPieceShape(padPx + (p.c + 0.5) * cellPx, padPx + (p.r + 0.5) * cellPx, cellPx, p.type, false, k === selectedCellKey);
+          });
+
+          // Victory sparks
+          for (let i = sparks.length - 1; i >= 0; i--) {
+            const s = sparks[i];
+            s.x += s.vx * 0.016;
+            s.y += s.vy * 0.016;
+            s.life -= 0.016;
+            if (s.life <= 0) { sparks.splice(i, 1); continue; }
+            ctx.globalAlpha = s.life / s.maxLife;
+            ctx.fillStyle = s.color;
+            ctx.beginPath(); ctx.arc(s.x, s.y, 3, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+
+          ctx.restore();
+        }
+
+        function animLoop() {
+          if (currentTab !== 'laser') { animRaf = null; return; }
+          pulsePhase += 0.05;
+          draw();
+          animRaf = requestAnimationFrame(animLoop);
+        }
+
+        function startAnim() {
+          if (!animRaf) animRaf = requestAnimationFrame(animLoop);
+        }
+
+        function renderLevelPicker() {
+          const container = $('laser-levels-grid');
+          container.innerHTML = '';
+          const tiers = ['Novice', 'Clever', 'Master'];
+          tiers.forEach((tier) => {
+            const h = document.createElement('div');
+            h.className = 'tier-heading';
+            h.textContent = tier;
+            container.appendChild(h);
+
+            const grid = document.createElement('div');
+            grid.className = 'level-grid';
+            LEVELS.filter((l) => l.tier === tier).forEach((l) => {
+              const prog = StorageEngine.get('laser_lvl_' + l.id);
+              const stars = prog ? prog.stars : 0;
+              const tile = document.createElement('button');
+              tile.type = 'button';
+              tile.className = 'level-tile' + (!endlessMode && activeLevel.id === l.id ? ' current' : '');
+              tile.innerHTML = `<span class="num tabular">${l.id}</span><span class="nm">${escapeHtml(l.name)}</span><span class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span>`;
+              tile.addEventListener('click', () => {
+                closeSheet('sheet-laser-levels');
+                loadLevel(l.id - 1, false);
+              });
+              grid.appendChild(tile);
+            });
+            container.appendChild(grid);
+          });
+        }
+
+        function init() {
+          const em = StorageEngine.get('laser_endless');
+          if (em && em.count) endlessCount = em.count;
+          // Start on first unsolved level (or 1)
+          let firstUnsolved = 0;
+          for (let i = 0; i < LEVELS.length; i++) {
+            if (!StorageEngine.get('laser_lvl_' + LEVELS[i].id)) { firstUnsolved = i; break; }
+          }
+          loadLevel(firstUnsolved, false);
+
+          if ('ResizeObserver' in window) {
+            new ResizeObserver(() => resizeCanvas()).observe(stage);
+          }
+
+          canvas.addEventListener('pointerdown', (e) => {
+            if (solved) return;
+            AudioEngine.unlock();
+            const cell = cellFromClient(e.clientX, e.clientY);
+            if (!cell) return;
+            const k = keyOf(cell.c, cell.r);
+            if (playerPieces.has(k)) {
+              draggingKey = k;
+              dragMoved = false;
+              dragPreviewCell = cell;
+              selectedCellKey = k;
+              recomputeAndUpdateUI(true);
+            } else if (!isStaticOccupied(activeLevel, cell.c, cell.r)) {
+              const used = countUsed();
+              if (selectedTray === 'mirror' && used.mirrors < activeLevel.mirrors) {
+                playerPieces.set(k, { c: cell.c, r: cell.r, type: 'slash' });
+                selectedCellKey = k;
+                moves++;
+                hintCell = null;
+                AudioEngine.sfxClick();
+                recomputeAndUpdateUI(false);
+              } else if (selectedTray === 'splitter' && used.splitters < activeLevel.splitters) {
+                playerPieces.set(k, { c: cell.c, r: cell.r, type: 'split_slash' });
+                selectedCellKey = k;
+                moves++;
+                hintCell = null;
+                AudioEngine.sfxClick();
+                recomputeAndUpdateUI(false);
+              } else {
+                selectedCellKey = null;
+                recomputeAndUpdateUI(true);
+                showToast('No remaining ' + selectedTray + 's');
+              }
+            }
+          });
+
+          canvas.addEventListener('pointermove', (e) => {
+            if (!draggingKey) return;
+            const cell = cellFromClient(e.clientX, e.clientY);
+            if (!cell) { dragMoved = true; dragPreviewCell = null; return; }
+            const nk = keyOf(cell.c, cell.r);
+            if (nk !== draggingKey && !isStaticOccupied(activeLevel, cell.c, cell.r) && !playerPieces.has(nk)) {
+              const piece = playerPieces.get(draggingKey);
+              playerPieces.delete(draggingKey);
+              piece.c = cell.c;
+              piece.r = cell.r;
+              playerPieces.set(nk, piece);
+              draggingKey = nk;
+              selectedCellKey = nk;
+              dragMoved = true;
+              recomputeAndUpdateUI(true);
+            }
+          });
+
+          const endDrag = () => {
+            if (!draggingKey) return;
+            if (!dragMoved) {
+              // Tap on existing piece -> rotate
+              const piece = playerPieces.get(draggingKey);
+              if (piece) {
+                if (piece.type === 'slash') piece.type = 'backslash';
+                else if (piece.type === 'backslash') piece.type = 'slash';
+                else if (piece.type === 'split_slash') piece.type = 'split_backslash';
+                else if (piece.type === 'split_backslash') piece.type = 'split_slash';
+                moves++;
+                hintCell = null;
+                AudioEngine.sfxClick();
+              }
+            } else {
+              moves++;
+              AudioEngine.sfxClick();
+            }
+            draggingKey = null;
+            recomputeAndUpdateUI(false);
+          };
+          canvas.addEventListener('pointerup', endDrag);
+          canvas.addEventListener('pointercancel', endDrag);
+
+          $('tray-mirror').addEventListener('click', () => { selectedTray = 'mirror'; recomputeAndUpdateUI(true); });
+          $('tray-splitter').addEventListener('click', () => { selectedTray = 'splitter'; recomputeAndUpdateUI(true); });
+          $('btn-laser-remove').addEventListener('click', () => {
+            if (selectedCellKey && playerPieces.has(selectedCellKey)) {
+              playerPieces.delete(selectedCellKey);
+              selectedCellKey = null;
+              AudioEngine.sfxClick();
+              recomputeAndUpdateUI(false);
+            }
+          });
+          $('btn-laser-reset').addEventListener('click', () => loadLevel(currentLevelIdx, endlessMode));
+          $('btn-laser-levels').addEventListener('click', () => {
+            renderLevelPicker();
+            openSheet('sheet-laser-levels');
+          });
+          $('btn-laser-endless').addEventListener('click', () => {
+            loadLevel(0, true);
+            showToast('Generated fresh puzzle');
+          });
+          $('btn-laser-hint').addEventListener('click', () => {
+            if (!activeLevel.solution) return;
+            for (const sol of activeLevel.solution) {
+              const p = playerPieces.get(keyOf(sol.c, sol.r));
+              if (!p || p.type !== sol.type) {
+                hintCell = sol;
+                showToast('Hint highlighted on board');
+                return;
+              }
+            }
+            showToast('All solution spots are placed!');
+          });
+          $('btn-laser-next').addEventListener('click', () => {
+            if (endlessMode) loadLevel(0, true);
+            else if (currentLevelIdx < LEVELS.length - 1) loadLevel(currentLevelIdx + 1, false);
+            else loadLevel(0, true);
+          });
+          $('btn-laser-replay').addEventListener('click', () => loadLevel(currentLevelIdx, endlessMode));
+        }
+
+        return {
+          init,
+          reloadFromStorage: () => recomputeAndUpdateUI(true),
+          onShow: () => { resizeCanvas(); startAnim(); },
+          onLeave: () => { cancelAnimationFrame(animRaf); animRaf = null; }
+        };
+      })();
+
+      /* ==================== 4. SETTINGS & BACKUP ==================== */
+      const SettingsApp = (function () {
+        const THEMES = [
+          { id: 'classic',    label: 'Classic',    color: '#007AFF' },
+          { id: 'botanical',  label: 'Botanical',  color: '#2E7D5B' },
+          { id: 'oceanic',    label: 'Oceanic',    color: '#0284C7' },
+          { id: 'midnight',   label: 'Midnight',   color: '#6D28D9' },
+          { id: 'accessible', label: 'Okabe-Ito',  color: '#0072B2' }
+        ];
+
+        let pendingImportRecords = null;
+
+        function canShareFile(filename, mimeType) {
+          try {
+            if (!navigator.canShare) return false;
+            return navigator.canShare({ files: [new File(['a'], filename, { type: mimeType })] });
+          } catch (err) {
+            return false;
+          }
+        }
+
+        function formatTime(ts) {
+          if (!ts) return 'Never';
+          return new Date(ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function refreshStats() {
+          const m = StorageEngine.getMeta();
+          $('stat-record-count').textContent = String(m.count);
+          $('stat-last-saved').textContent = formatTime(m.lastSavedAt);
+          $('stat-last-backup').textContent = formatTime(m.lastBackupAt);
+          $('stat-engine').textContent = m.idbAvailable ? 'IndexedDB + LS' : 'localStorage only';
+          $('stat-persist').textContent = m.persistentGranted ? 'Granted' : 'Standard';
+        }
+
+        async function refreshOfflineStatus() {
+          const el = $('stat-offline-status');
+          if (!el) return;
+          if (window.location.protocol === 'file:' || !('serviceWorker' in navigator)) {
+            el.textContent = 'Unavailable (Open via HTTPS)';
+            return;
+          }
+          try {
+            const reg = await navigator.serviceWorker.getRegistration('./');
+            let cachedReady = false;
+            if ('caches' in window) {
+              const names = await caches.keys();
+              const appCaches = names.filter((n) => n.startsWith(CACHE_PREFIX));
+              for (const name of appCaches) {
+                const cache = await caches.open(name);
+                if ((await cache.keys()).length > 0) {
+                  cachedReady = true;
+                  break;
+                }
+              }
+            }
+            el.textContent = (cachedReady && (navigator.serviceWorker.controller || (reg && reg.active)))
+              ? 'Ready (Cached)'
+              : 'Caching…';
+          } catch (err) {
+            el.textContent = 'Caching…';
+          }
+        }
+
+        async function forceRefreshApp() {
+          flushPendingText();
+          if (!navigator.onLine) {
+            showToast('You’re offline — keeping cached app safe');
+            return;
+          }
+          try {
+            const probeRes = await fetch('./index.html?_probe=' + Date.now(), { cache: 'no-store' });
+            if (!probeRes || !probeRes.ok) {
+              showToast('You’re offline — keeping cached app safe');
+              return;
+            }
+          } catch (err) {
+            showToast('You’re offline — keeping cached app safe');
+            return;
+          }
+
+          try {
+            if ('caches' in window) {
+              const keys = await caches.keys();
+              await Promise.all(keys.filter((k) => k.startsWith(CACHE_PREFIX)).map((k) => caches.delete(k)));
+            }
+            if (navigator.serviceWorker && navigator.serviceWorker.getRegistration) {
+              const reg = await navigator.serviceWorker.getRegistration('./');
+              if (reg) await reg.unregister();
+            }
+          } catch (err) {}
+
+          const url = new URL(window.location.href);
+          url.searchParams.delete('_probe');
+          url.searchParams.set('_refresh', String(Date.now()));
+          window.location.replace(url.toString());
+        }
+
+        function buildExportPayload() {
+          return {
+            app: APP_SLUG,
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            settings,
+            records: StorageEngine.all()
+          };
+        }
+
+        function init() {
+          // Hide iPhone Tip when running standalone
+          const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+          if (isStandalone) $('iphone-tip-banner').classList.add('hidden');
+
+          // Theme swatches
+          const swatchRow = $('set-theme-swatches');
+          THEMES.forEach((th) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'swatch-btn';
+            btn.setAttribute('data-theme-opt', th.id);
+            btn.innerHTML = `<span class="swatch-dot" style="background:${th.color};"></span><span>${th.label}</span>`;
+            btn.addEventListener('click', () => {
+              settings.theme = th.id;
+              saveSettings();
+            });
+            swatchRow.appendChild(btn);
+          });
+
+          document.querySelectorAll('#set-mode-seg button').forEach((btn) => {
+            btn.addEventListener('click', () => { settings.mode = btn.getAttribute('data-mode'); saveSettings(); });
+          });
+          document.querySelectorAll('#set-nav-seg button').forEach((btn) => {
+            btn.addEventListener('click', () => { settings.nav = btn.getAttribute('data-nav'); saveSettings(); });
+          });
+          document.querySelectorAll('#set-sens-seg button').forEach((btn) => {
+            btn.addEventListener('click', () => { settings.skiSensitivity = btn.getAttribute('data-sens'); saveSettings(); });
+          });
+
+          const toggleSound = () => {
+            settings.soundEnabled = !settings.soundEnabled;
+            saveSettings();
+            if (settings.soundEnabled) AudioEngine.unlock();
+          };
+          $('set-sound-switch').addEventListener('click', toggleSound);
+          $('btn-global-sound').addEventListener('click', toggleSound);
+
+          // Web App URL
+          const cleanHref = window.location.origin + window.location.pathname;
+          $('webapp-url-text').textContent = cleanHref;
+          $('btn-copy-url').addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(cleanHref);
+              showToast('URL copied');
+            } catch (err) {
+              showToast('Copy failed');
+            }
+          });
+          $('btn-open-url').addEventListener('click', () => window.open(cleanHref, '_blank', 'noopener'));
+
+          // Backup Export / Share / Import
+          if (canShareFile('pocket-play-backup.json', 'application/json')) {
+            $('btn-share-json').classList.remove('hidden');
+          }
+          $('btn-export-json').addEventListener('click', () => {
+            const jsonStr = JSON.stringify(buildExportPayload(), null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'pocket-play-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            StorageEngine.touchBackup();
+            refreshStats();
+            showToast('Backup exported');
+          });
+          $('btn-share-json').addEventListener('click', async () => {
+            try {
+              const jsonStr = JSON.stringify(buildExportPayload(), null, 2);
+              const file = new File([jsonStr], 'pocket-play-backup.json', { type: 'application/json' });
+              await navigator.share({ files: [file], title: 'Pocket Play Backup' });
+              StorageEngine.touchBackup();
+              refreshStats();
+            } catch (err) {}
+          });
+
+          $('btn-import-json').addEventListener('click', () => $('import-file-input').click());
+          $('import-file-input').addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            e.target.value = '';
+            if (!file) return;
+            try {
+              const parsed = JSON.parse(await file.text());
+              const recs = Array.isArray(parsed.records) ? parsed.records : (Array.isArray(parsed) ? parsed : null);
+              if (!recs) { showToast('Invalid backup file'); return; }
+              pendingImportRecords = recs;
+              const beats = recs.filter((r) => r.type === 'beat').length;
+              const runs = recs.filter((r) => r.type === 'ski_run').length;
+              const lvls = recs.filter((r) => r.type === 'laser_progress').length;
+              $('import-preview-summary').textContent = `Found ${recs.length} total records (${beats} saved beats, ${runs} ski runs, ${lvls} solved laser levels).`;
+              openSheet('sheet-import-preview');
+            } catch (err) {
+              showToast('Could not read JSON file');
+            }
+          });
+
+          $('btn-import-merge').addEventListener('click', () => {
+            if (!pendingImportRecords) return;
+            pendingImportRecords.forEach((r) => { if (r && r.id) StorageEngine.put(r); });
+            pendingImportRecords = null;
+            closeSheet('sheet-import-preview');
+            BeatsApp.reloadFromStorage();
+            SkiApp.reloadFromStorage();
+            LaserApp.reloadFromStorage();
+            refreshStats();
+            showToast('Backup merged');
+          });
+          $('btn-import-replace').addEventListener('click', async () => {
+            if (!pendingImportRecords) return;
+            await StorageEngine.replaceAll(pendingImportRecords);
+            pendingImportRecords = null;
+            closeSheet('sheet-import-preview');
+            BeatsApp.reloadFromStorage();
+            SkiApp.reloadFromStorage();
+            LaserApp.reloadFromStorage();
+            refreshStats();
+            showToast('Backup restored');
+          });
+
+          $('btn-force-refresh').addEventListener('click', forceRefreshApp);
+          $('btn-clear-all').addEventListener('click', () => openSheet('sheet-clear-confirm'));
+          $('btn-confirm-clear-all').addEventListener('click', async () => {
+            await StorageEngine.clearAll();
+            closeSheet('sheet-clear-confirm');
+            BeatsApp.reloadFromStorage();
+            SkiApp.reloadFromStorage();
+            LaserApp.reloadFromStorage();
+            refreshStats();
+            showToast('All data cleared');
+          });
+
+          applySettings();
+          refreshStats();
+          refreshOfflineStatus();
+        }
+
+        return { init, refreshStats, refreshOfflineStatus };
+      })();
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      /* ==================== BOOT ==================== */
+      async function boot() {
+        await StorageEngine.init();
+        BeatsApp.init();
+        SkiApp.init();
+        LaserApp.init();
+        SettingsApp.init();
+
+        tabHooks.beats = BeatsApp;
+        tabHooks.ski = SkiApp;
+        tabHooks.laser = LaserApp;
+        tabHooks.settings = { onShow: () => { SettingsApp.refreshStats(); SettingsApp.refreshOfflineStatus(); } };
+
+        switchTab(currentTab);
+
+        if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+          navigator.serviceWorker.register('./sw.js', { scope: './' })
+            .then(() => SettingsApp.refreshOfflineStatus())
+            .catch(() => SettingsApp.refreshOfflineStatus());
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
